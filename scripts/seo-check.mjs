@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+// Blog SEO + content checks.
+//   node scripts/seo-check.mjs              -> validate content/blog/*.mdx (no network)
+//   node scripts/seo-check.mjs <base-url>   -> also check a running site or deploy preview
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+
+const ROOT = process.cwd();
+const BLOG_DIR = path.join(ROOT, "content", "blog");
+const errors = [];
+const warnings = [];
+let passed = 0;
+
+const fail = (msg) => errors.push(msg);
+const warn = (msg) => warnings.push(msg);
+const ok = () => {
+  passed += 1;
+};
+
+function plainWords(markdown) {
+  const text = markdown
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`>#]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text ? text.split(" ").length : 0;
+}
+
+function christianitySlugs() {
+  const files = ["src/lib/christianity/articles.ts", "src/lib/christianity/questions.ts"];
+  const slugs = new Set();
+  for (const file of files) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    for (const match of source.matchAll(/slug:\s*"([^"]+)"/g)) slugs.add(match[1]);
+  }
+  return slugs;
+}
+
+// Demo groups are not real. Posts must never name them, their leaders, or their meeting times.
+function bannedDemoTerms() {
+  const source = fs.readFileSync(path.join(ROOT, "src/lib/groups/demo.ts"), "utf8");
+  const terms = new Set();
+  for (const match of source.matchAll(/(?:\bname|leader_name):\s*"([^"]+)"/g)) terms.add(match[1]);
+  return [...terms];
+}
+
+function checkContent() {
+  if (!fs.existsSync(BLOG_DIR)) {
+    fail("content/blog does not exist");
+    return;
+  }
+  const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
+  if (!files.length) fail("content/blog has no posts");
+  const existing = christianitySlugs();
+  const banned = bannedDemoTerms();
+  const titles = new Map();
+  const descriptions = new Map();
+
+  for (const file of files) {
+    const slug = file.replace(/\.mdx?$/, "");
+    const where = `content/blog/${file}`;
+    const { data, content } = matter(fs.readFileSync(path.join(BLOG_DIR, file), "utf8"));
+
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) fail(`${where}: slug must be lowercase-with-hyphens`);
+    else ok();
+    if (existing.has(slug)) fail(`${where}: slug collides with /christianity/${slug}`);
+    else ok();
+
+    for (const key of ["title", "description", "date", "author", "tags", "category"]) {
+      if (data[key] === undefined || data[key] === "") fail(`${where}: missing frontmatter "${key}"`);
+      else ok();
+    }
+    const title = String(data.title ?? "");
+    const description = String(data.description ?? "");
+    if (title.length >= 60) fail(`${where}: title is ${title.length} characters (must be under 60)`);
+    else ok();
+    if (description.length < 150 || description.length > 160)
+      fail(`${where}: description is ${description.length} characters (must be 150-160)`);
+    else ok();
+    const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail(`${where}: date must be YYYY-MM-DD`);
+    else ok();
+    if (!Array.isArray(data.tags) || data.tags.length < 3 || data.tags.length > 6) fail(`${where}: use 3-6 tags`);
+    else ok();
+
+    if (titles.has(title)) fail(`${where}: duplicate title with ${titles.get(title)}`);
+    titles.set(title, where);
+    if (descriptions.has(description)) fail(`${where}: duplicate description with ${descriptions.get(description)}`);
+    descriptions.set(description, where);
+
+    const words = plainWords(content);
+    if (words < 1200 || words > 1800) fail(`${where}: ${words} words (must be 1,200-1,800)`);
+    else ok();
+
+    const firstBlock = content.trim().split(/\n\s*\n/)[0] ?? "";
+    if (!/^\*\*[^*]+\*\*/.test(firstBlock.trim())) fail(`${where}: opening must start with a bold, answer-first sentence`);
+    else ok();
+
+    if (/^#\s/m.test(content)) fail(`${where}: do not use an H1 in the body (the page renders the title as H1)`);
+    else ok();
+    if (!/^##\s+(FAQ|Frequently Asked Questions)/m.test(content)) fail(`${where}: missing "## FAQ" section`);
+    else ok();
+    const faqCount = (content.split(/^##\s+(?:FAQ|Frequently Asked Questions).*$/m)[1] ?? "").split(/^##\s/m)[0].match(/^###\s+/gm)?.length ?? 0;
+    if (faqCount < 3) fail(`${where}: FAQ needs at least 3 "###" questions (found ${faqCount})`);
+    else ok();
+    if (!/^##\s+Conclusion/m.test(content)) fail(`${where}: missing "## Conclusion" section`);
+    else ok();
+
+    const links = [...content.matchAll(/\]\((\/[^)\s]*)\)/g)].map((match) => match[1]);
+    if (links.length < 3) fail(`${where}: needs 3+ internal links (found ${links.length})`);
+    else ok();
+    if (!links.some((link) => link.startsWith("/christianity/"))) fail(`${where}: link at least one /christianity/* article`);
+    else ok();
+    if (!links.some((link) => link.startsWith("/#groups") || link.startsWith("/app/groups"))) fail(`${where}: link the group finder (/#groups)`);
+    else ok();
+    if (!links.some((link) => link.startsWith("/app/start"))) fail(`${where}: link start-a-group (/app/start)`);
+    else ok();
+    for (const link of links) {
+      const clean = link.split("#")[0].replace(/\/$/, "");
+      const target = clean.match(/^\/christianity\/([^/]+)$/)?.[1];
+      if (target && !existing.has(target)) fail(`${where}: broken link ${link}`);
+      const blogTarget = clean.match(/^\/blog\/([^/]+)$/)?.[1];
+      if (blogTarget && !fs.existsSync(path.join(BLOG_DIR, `${blogTarget}.mdx`))) fail(`${where}: broken link ${link}`);
+    }
+
+    for (const term of banned) {
+      if (content.includes(term) || title.includes(term) || description.includes(term))
+        fail(`${where}: names a demo group or leader ("${term}"). Demo groups are not real.`);
+    }
+    if (/\b(TODO|TBD|lorem ipsum)\b/i.test(content)) fail(`${where}: contains a placeholder`);
+    else ok();
+
+    const scripture = content.match(/\((?:[1-3] )?[A-Z][a-z]+ \d+:\d+(?:[–-]\d+)?, (?:KJV|WEB)\)/g) ?? [];
+    if (!scripture.length) warn(`${where}: no "(Book 1:2, KJV)" style scripture citation found`);
+    else ok();
+  }
+}
+
+async function checkSite(base) {
+  const origin = base.replace(/\/$/, "");
+  const get = async (pathname) => {
+    const response = await fetch(`${origin}${pathname}`, { redirect: "follow" });
+    return { status: response.status, text: await response.text(), type: response.headers.get("content-type") ?? "" };
+  };
+  for (const pathname of ["/blog", "/feed.xml", "/llms.txt", "/sitemap.xml", "/robots.txt"]) {
+    const { status } = await get(pathname);
+    if (status !== 200) fail(`${pathname} returned ${status}`);
+    else ok();
+  }
+  const robots = (await get("/robots.txt")).text;
+  if (/Disallow:\s*\/blog/i.test(robots)) fail("robots.txt blocks /blog");
+  else ok();
+  const sitemap = (await get("/sitemap.xml")).text;
+  const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
+  for (const file of files) {
+    const slug = file.replace(/\.mdx?$/, "");
+    if (!sitemap.includes(`/blog/${slug}<`)) fail(`sitemap.xml is missing /blog/${slug}`);
+    else ok();
+    const { status, text } = await get(`/blog/${slug}`);
+    if (status !== 200) {
+      fail(`/blog/${slug} returned ${status}`);
+      continue;
+    }
+    const checks = [
+      [/<link rel="canonical" href="https:\/\/readtalkpray\.com\/blog\//, "canonical"],
+      [/property="og:type" content="article"/, "og:type article"],
+      [/name="twitter:card"/, "twitter:card"],
+      [/"@type":"Article"/, "Article JSON-LD"],
+      [/"@type":"FAQPage"/, "FAQPage JSON-LD"],
+      [/"@type":"BreadcrumbList"/, "BreadcrumbList JSON-LD"],
+      [/Get the Read Talk Pray app/, "app card"],
+      [/<h1[^>]*>/, "H1"],
+    ];
+    for (const [pattern, label] of checks) {
+      if (!pattern.test(text)) fail(`/blog/${slug}: missing ${label}`);
+      else ok();
+    }
+    if (/name="robots" content="[^"]*noindex/.test(text)) fail(`/blog/${slug} is noindex`);
+  }
+  const missing = await get("/blog/this-post-does-not-exist");
+  if (missing.status !== 404) fail(`/blog/this-post-does-not-exist returned ${missing.status} (expected 404)`);
+  else ok();
+}
+
+checkContent();
+const base = process.argv[2];
+if (base) await checkSite(base);
+
+for (const message of warnings) console.warn(`WARN  ${message}`);
+for (const message of errors) console.error(`FAIL  ${message}`);
+console.log(`\n${passed} checks passed, ${warnings.length} warnings, ${errors.length} failures${base ? ` (site: ${base})` : ""}`);
+process.exit(errors.length ? 1 : 0);

@@ -2,28 +2,45 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SocialIcons } from "@/components/layout/SocialIcons";
+import { APP_STORE_BADGE, APP_STORE_URL, GOOGLE_PLAY_BADGE, PLAY_STORE_URL, isExternalUrl } from "@/lib/appLinks";
 
 const NAV = [
   { href: "/#groups", label: "Groups" },
   { href: "/app/start", label: "Start a Group" },
   { href: "/#how", label: "How It Works" },
   { href: "/christianity", label: "Christianity" },
+  { href: "/blog", label: "Blog" },
   { href: "/why", label: "Why Read Talk Pray" },
   { href: "/fund", label: "Bible Group Marketing Fund" },
   { href: "/#beliefs", label: "Our Beliefs" },
   { href: "/app/start", label: "Contact" },
 ];
 
-const APP_STORE = "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/app%20store/app-store.svg";
-const GOOGLE_PLAY = "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/app%20store/google-play.svg";
+function StoreLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  const external = isExternalUrl(href);
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      className="inline-flex"
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {children}
+    </a>
+  );
+}
 
 export function StoreBadges({ align = "start" }: { align?: "start" | "center" }) {
   return (
     <div className={align === "center" ? "flex flex-wrap items-center justify-center gap-3" : "flex flex-wrap items-center justify-center gap-3 lg:justify-start"}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={APP_STORE} alt="App Store" width={135} height={40} className="h-10 w-auto" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={GOOGLE_PLAY} alt="Google Play" width={135} height={40} className="h-10 w-auto" />
+      <StoreLink href={APP_STORE_URL} label="Get Read Talk Pray on the App Store">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={APP_STORE_BADGE} alt="App Store" width={135} height={40} className="h-10 w-auto" />
+      </StoreLink>
+      <StoreLink href={PLAY_STORE_URL} label="Get Read Talk Pray on Google Play">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={GOOGLE_PLAY_BADGE} alt="Google Play" width={135} height={40} className="h-10 w-auto" />
+      </StoreLink>
     </div>
   );
 }
