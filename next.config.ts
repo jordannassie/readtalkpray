@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // Blog posts are read from content/blog at request time by the sitemap, so ship them with server functions.
+  outputFileTracingIncludes: {
+    "/*": ["./content/blog/**/*"],
+  },
   turbopack: {
     root: process.cwd(),
   },

@@ -1,0 +1,58 @@
+name: SEO Validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  seo:
+    name: Run SEO Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate blog content (frontmatter, length, links, FAQ, no demo groups)
+        run: node scripts/seo-check.mjs
+
+      - name: Lint
+        # The rest of the repo has pre-existing lint errors (src/lib/auth, GroupFinder, etc.),
+        # so CI lints the blog/SEO code strictly. Switch to `npm run lint` once those are fixed.
+        run: npx eslint --max-warnings=0 src/lib/appLinks.ts src/lib/blog src/components/blog src/app/blog src/app/feed.xml src/app/llms.txt src/app/sitemap.ts src/components/layout/SiteFooter.tsx scripts/seo-check.mjs
+
+      - name: Build site
+        run: npm run build
+
+      - name: Start production server
+        run: |
+          npx next start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3100/blog > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/next.log
+          exit 1
+
+      - name: Run SEO validation against the built site
+        run: node scripts/seo-check.mjs http://localhost:3100
+
+      - name: Check llms.txt and feed.xml
+        run: |
+          curl -sf http://localhost:3100/llms.txt | grep -q "Read Talk Pray"
+          curl -sf http://localhost:3100/feed.xml | grep -q "<rss"
+
+      - name: Check robots.txt allows the blog
+        run: |
+          curl -sf http://localhost:3100/robots.txt | tee /tmp/robots.txt
+          ! grep -Eiq "Disallow:\s*/blog" /tmp/robots.txt
