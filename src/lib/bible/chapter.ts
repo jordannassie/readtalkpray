@@ -9,8 +9,19 @@ export function chapterFile(order: number, chapter: number) {
   return `/bible/web/${String(order).padStart(2, "0")}-${String(chapter).padStart(3, "0")}.json`;
 }
 
+/** The signed-in reader inside the app. */
 export function bibleHref(slug: string, chapter: number) {
   return `/app/bible/${slug}/${chapter}`;
+}
+
+/** The public, indexable chapter page. */
+export function publicBibleHref(slug: string, chapter: number) {
+  return `/bible/${slug}/${chapter}`;
+}
+
+/** "Psalm 23", but "John 3". */
+export function chapterLabel(book: BookMeta, chapter: number) {
+  return `${book.slug === "psalms" ? "Psalm" : book.name} ${chapter}`;
 }
 
 export function chapterNeighbors(book: BookMeta, chapter: number) {
