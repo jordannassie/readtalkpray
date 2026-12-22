@@ -1,15 +1,15 @@
-import { getAllPosts } from "@/lib/blog/posts";
+import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { FEATURED } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
 import { SITE } from "@/lib/groups/seo";
-import { articlePath, directAnswer, liveArticles } from "@/lib/seo/content";
+import { articlePath, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export function GET() {
-  const posts = getAllPosts();
-  const articles = liveArticles();
+export async function GET() {
+  const posts = await listPublishedBlogPosts();
+  const articles = await publishedChristianityArticles();
   const flagshipSlugs = new Set<string>([...FEATURED, ...QUESTION_CARDS].map((card) => card.slug));
   const flagship = articles.filter((article) => flagshipSlugs.has(article.slug));
   const text = `# Read Talk Pray

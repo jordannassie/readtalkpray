@@ -4,36 +4,32 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { GrowCta } from "@/components/christianity/GrowCta";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { formatPostDate } from "@/lib/blog/posts";
-import { FEATURED, articlePlainText, getArticle, relatedArticles, scriptureHref } from "@/lib/christianity/articles";
+import { formatPostDate, renderMarkdown } from "@/lib/blog/posts";
+import { ARTICLES, scriptureHref } from "@/lib/christianity/articles";
+import { getPublishedArticle } from "@/lib/content/store";
 import { SITE } from "@/lib/groups/seo";
-import { articleFaqs, articlePath, directAnswer, liveArticles, redirectTarget, type SeoArticle } from "@/lib/seo/content";
+import { articleFaqs, articlePath, directAnswer, publishedChristianityArticles, redirectTarget, seoArticleFromContent } from "@/lib/seo/content";
 import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd, jsonLdGraph, jsonLdScript, qaPageJsonLd } from "@/lib/seo/jsonld";
 import { OG_SIZE, ogImageUrl } from "@/lib/seo/og";
-import { topicHubForName, getTopicHub, topicPath } from "@/lib/seo/topics";
+import { getTopicHub, topicPath } from "@/lib/seo/topics";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+export const revalidate = 3600;
+export const dynamicParams = true;
+
 export function generateStaticParams() {
-  return liveArticles().map((article) => ({ slug: article.slug }));
-}
-
-function photo(article: SeoArticle) {
-  return article.image ?? FEATURED.find((card) => card.slug === article.slug)?.image;
-}
-
-// The in-app reader is closed to crawlers, so public pages link to the public chapter.
-function publicScriptureHref(reference: string) {
-  return scriptureHref(reference)?.replace(/^\/app\/bible\//, "/bible/");
+  return ARTICLES.map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article: SeoArticle | undefined = getArticle(slug);
-  if (!article) return {};
+  const row = await getPublishedArticle(slug);
+  if (!row) return {};
+  const article = seoArticleFromContent(row);
   const url = `${SITE}${articlePath(article.slug)}`;
   const description = directAnswer(article);
-  const custom = photo(article);
+  const custom = article.image;
   const image = custom ? { url: custom, alt: article.title } : { url: ogImageUrl(article.title, article.topic), ...OG_SIZE, alt: article.title };
   return {
     title: `${article.title} · Read Talk Pray`,
@@ -57,20 +53,22 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
   const { slug } = await params;
   const target = redirectTarget(slug);
   if (target) permanentRedirect(articlePath(target));
-  const article: SeoArticle | undefined = getArticle(slug);
-  if (!article) notFound();
+  const row = await getPublishedArticle(slug);
+  if (!row) notFound();
+  const article = seoArticleFromContent(row);
 
   const path = articlePath(article.slug);
-  const image = photo(article);
+  const image = article.image;
   const summary = directAnswer(article);
   const faqs = articleFaqs(article);
   const author = article.author ?? "Read Talk Pray";
   const updated = article.updatedAt && article.updatedAt !== article.publishedAt ? article.updatedAt : undefined;
-  const hub = (article.topicSlug ? getTopicHub(article.topicSlug) : undefined) ?? topicHubForName(article.topic);
-  const related = relatedArticles(article.slug, liveArticles().length)
-    .filter((item) => !redirectTarget(item.slug))
+  const hub = article.topicSlug ? getTopicHub(article.topicSlug) : undefined;
+  const related = (await publishedChristianityArticles())
+    .filter((item) => item.slug !== article.slug && !redirectTarget(item.slug))
+    .sort((a, b) => Number(b.topicSlug === article.topicSlug) - Number(a.topicSlug === article.topicSlug))
     .slice(0, 3);
-  const body = articlePlainText(article);
+  const body = [article.intro, ...(article.sections ?? []).flatMap((section) => [section.heading, ...section.paragraphs]), ...(article.paragraphs ?? [])].join(" ");
 
   const schema = jsonLdGraph(
     articleJsonLd({
@@ -134,7 +132,7 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
             <h2 className="mt-8 text-sm font-semibold tracking-wide text-[#52627a]">Bible</h2>
             <ul className="mt-2 flex flex-wrap gap-2">
               {article.references.map((reference) => {
-                const href = publicScriptureHref(reference);
+                const href = scriptureHref(reference);
                 const className = "rounded-full bg-[#e8f1ff] px-3 py-1 text-sm font-medium text-[#1565d8]";
                 return (
                   <li key={reference}>
@@ -158,6 +156,8 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
               </section>
             ))}
           </div>
+        ) : row.bodyMarkdown ? (
+          <div className="rtp-prose mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(row.bodyMarkdown) }} />
         ) : (
           <div className="mt-6 space-y-4 text-base leading-relaxed text-[#1c1c1c]">
             {(article.paragraphs ?? []).map((paragraph) => (

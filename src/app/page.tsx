@@ -4,6 +4,7 @@ import { GroupFinder } from "@/components/home/GroupFinder";
 import { HeroVideo } from "@/components/home/HeroVideo";
 import { Multiply } from "@/components/home/Multiply";
 import { ChristianityCenter } from "@/components/christianity/ChristianityCenter";
+import { publishedChristianityArticles, searchIndexFromArticles } from "@/lib/seo/content";
 import { StartGuide } from "@/components/home/StartGuide";
 import { WorldGlobe } from "@/components/home/WorldGlobe";
 import { HERO_IMAGE } from "@/lib/demo/data";
@@ -36,6 +37,7 @@ export default async function HomePage() {
   const realGroups = await listApprovedGroups();
   const groups = [...realGroups, ...(await demoGroups())];
   const places = globePlaces(realGroups);
+  const questions = searchIndexFromArticles(await publishedChristianityArticles());
 
   const directory = {
     "@context": "https://schema.org",
@@ -114,7 +116,7 @@ export default async function HomePage() {
       {realGroups.length ? <GroupDirectory groups={realGroups} /> : null}
 
       <StartGuide />
-      <ChristianityCenter heading="h2" library={false} />
+      <ChristianityCenter heading="h2" library={false} articles={questions} />
       <Multiply />
       <WorldGlobe places={places} />
       <Beliefs />

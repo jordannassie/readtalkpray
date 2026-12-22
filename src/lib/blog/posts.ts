@@ -40,7 +40,7 @@ export function extractFaqs(markdown: string): BlogFaq[] {
   return faqs.filter((faq) => faq.question && faq.answer);
 }
 
-function renderMarkdown(markdown: string) {
+export function renderMarkdown(markdown: string) {
   const html = marked.parse(markdown, { async: false, gfm: true }) as string;
   // Give headings stable ids so the table of contents and shared links work.
   return html.replace(/<h([23])>(.*?)<\/h\1>/g, (_match, level: string, inner: string) => {

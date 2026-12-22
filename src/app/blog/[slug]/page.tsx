@@ -6,12 +6,14 @@ import { BlogCta } from "@/components/blog/BlogCta";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SHARE_IMAGE } from "@/components/brand/logos";
-import { formatPostDate, getAllPosts, getPost, relatedPosts } from "@/lib/blog/posts";
+import { getPublishedBlogPost, listPublishedBlogPosts } from "@/lib/blog/published";
+import { formatPostDate, getAllPosts } from "@/lib/blog/posts";
 import { jsonLdScript, postJsonLd, postUrl } from "@/lib/blog/seo";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+export const revalidate = 3600;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
@@ -19,7 +21,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPublishedBlogPost(slug);
   if (!post) return {};
   const url = postUrl(post.slug);
   return {
@@ -46,9 +48,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPublishedBlogPost(slug);
   if (!post) notFound();
-  const related = relatedPosts(post.slug);
+  const related = (await listPublishedBlogPosts())
+    .filter((item) => item.slug !== post.slug)
+    .map((item) => ({
+      item,
+      score: (item.category === post.category ? 2 : 0) + item.tags.filter((tag) => post.tags.includes(tag)).length,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ item }) => item);
   return (
     <>
       <SiteHeader activeHref="/blog" />

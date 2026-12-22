@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { FEATURED, TOPICS, articleSearchIndex, filterArticles } from "@/lib/christianity/articles";
+import { FEATURED, TOPIC_PILLARS, articleSearchIndex, filterArticles, type ArticleSearchItem } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
 import { TOPIC_HUBS, topicHubForName, topicPath } from "@/lib/seo/topics";
 
-const LIVE_ARTICLES = articleSearchIndex();
+const SEED_ARTICLES = articleSearchIndex();
 
 // /christianity?q= is the search URL advertised in the site's SearchAction markup.
 const subscribeToUrl = (onChange: () => void) => {
@@ -17,12 +17,20 @@ const subscribeToUrl = (onChange: () => void) => {
 const readUrlQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
 const serverUrlQuery = () => "";
 
-export function ChristianityCenter({ heading = "h1", library = true }: { heading?: "h1" | "h2"; library?: boolean }) {
+export function ChristianityCenter({
+  heading = "h1",
+  library = true,
+  articles = SEED_ARTICLES,
+}: {
+  heading?: "h1" | "h2";
+  library?: boolean;
+  articles?: ArticleSearchItem[];
+}) {
   const Title = heading;
   const urlQuery = useSyncExternalStore(subscribeToUrl, readUrlQuery, serverUrlQuery);
   const [typed, setQuery] = useState<string | null>(null);
   const query = typed ?? (library ? urlQuery : "");
-  const results = useMemo(() => filterArticles(LIVE_ARTICLES, query), [query]);
+  const results = useMemo(() => filterArticles(articles, query), [articles, query]);
   const searching = query.trim().length > 0;
 
   return (
@@ -112,7 +120,7 @@ export function ChristianityCenter({ heading = "h1", library = true }: { heading
           <h2 className="text-2xl font-semibold tracking-tight text-[#142033]">Browse by topic</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {TOPIC_HUBS.map((hub) => {
-              const count = LIVE_ARTICLES.filter(
+              const count = articles.filter(
                 (article) => article.topicSlug === hub.slug || hub.aliases.includes(article.topic) || hub.articles.includes(article.slug),
               ).length;
               return (
@@ -128,8 +136,9 @@ export function ChristianityCenter({ heading = "h1", library = true }: { heading
           </ul>
           <h2 className="mt-12 text-2xl font-semibold tracking-tight text-[#142033]">Answers by topic</h2>
           <div className="mt-6 space-y-8">
-            {TOPICS.map((topic) => {
-              const items = LIVE_ARTICLES.filter((article) => article.topic === topic);
+            {TOPIC_PILLARS.map((pillar) => {
+              const topic = pillar.label;
+              const items = articles.filter((article) => article.topic === topic);
               if (!items.length) return null;
               const hub = topicHubForName(topic);
               return (

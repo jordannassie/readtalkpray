@@ -4,7 +4,8 @@ import { AppCard } from "@/components/blog/AppCard";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SHARE_IMAGE } from "@/components/brand/logos";
-import { formatPostDate, getAllPosts } from "@/lib/blog/posts";
+import { listPublishedBlogPosts } from "@/lib/blog/published";
+import { formatPostDate } from "@/lib/blog/posts";
 import { BLOG_DESCRIPTION, BLOG_TITLE, jsonLdScript } from "@/lib/blog/seo";
 import { SITE } from "@/lib/groups/seo";
 
@@ -25,8 +26,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: BLOG_TITLE, description: BLOG_DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
-export default function BlogIndexPage() {
-  const posts = getAllPosts();
+export const revalidate = 3600;
+
+export default async function BlogIndexPage() {
+  const posts = await listPublishedBlogPosts();
   const schema = {
     "@context": "https://schema.org",
     "@graph": [

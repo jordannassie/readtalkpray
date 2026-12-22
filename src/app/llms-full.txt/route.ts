@@ -1,47 +1,33 @@
-import { getAllPosts } from "@/lib/blog/posts";
 import { BOOKS } from "@/lib/bible/books";
+import { getBookGuide } from "@/lib/bible/guides";
+import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { SITE } from "@/lib/groups/seo";
-import { articleFaqs, articlePath, articlesForTopic, directAnswer, liveArticles } from "@/lib/seo/content";
+import { articleFaqs, articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
 const FLAGSHIP_BOOKS = ["john", "genesis", "acts", "romans", "psalms"];
 
-type Guide = { summary?: string; overview?: string[]; keyThemes?: string[] };
-
-async function bookGuide(slug: string): Promise<Guide | undefined> {
-  try {
-    // The study guides are optional: without the module this falls through to the plain book link.
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const guides = await import("@/lib/bible/guides");
-    return guides.getBookGuide(slug);
-  } catch {
-    return undefined;
-  }
-}
-
-async function bibleSection() {
-  const sections = await Promise.all(
-    FLAGSHIP_BOOKS.map(async (slug) => {
-      const book = BOOKS.find((item) => item.slug === slug);
-      if (!book) return "";
-      const guide = await bookGuide(slug);
-      const lines = [`### ${book.name}`, `${SITE}/bible/${slug} (${book.chapterCount} chapters)`];
-      if (guide?.summary) lines.push("", guide.summary);
-      if (guide?.overview?.length) lines.push("", ...guide.overview);
-      if (guide?.keyThemes?.length) lines.push("", `Key themes: ${guide.keyThemes.join("; ")}`);
-      return lines.join("\n");
-    }),
-  );
-  return sections.filter(Boolean).join("\n\n");
+function bibleSection() {
+  return FLAGSHIP_BOOKS.map((slug) => {
+    const book = BOOKS.find((item) => item.slug === slug);
+    if (!book) return "";
+    const guide = getBookGuide(slug);
+    const lines = [`### ${book.name}`, `${SITE}/bible/${slug} (${book.chapterCount} chapters)`];
+    if (guide?.summary) lines.push("", guide.summary);
+    if (guide?.overview?.length) lines.push("", ...guide.overview);
+    if (guide?.keyThemes?.length) lines.push("", `Key themes: ${guide.keyThemes.join("; ")}`);
+    return lines.join("\n");
+  })
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 export async function GET() {
-  const articles = liveArticles();
+  const articles = await publishedChristianityArticles();
   const topics = TOPIC_HUBS.map((hub) => {
-    const items = articlesForTopic(hub).map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)})`);
+    const items = articlesForTopic(hub, articles).map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)})`);
     return [`### ${hub.name}`, `${SITE}${topicPath(hub.slug)}`, "", hub.description, ...(items.length ? ["", ...items] : [])].join("\n");
   });
   const answers = articles.map((article) => {
@@ -52,7 +38,7 @@ export async function GET() {
     for (const faq of articleFaqs(article)) lines.push("", `Q: ${faq.question}`, `A: ${faq.answer}`);
     return lines.join("\n");
   });
-  const posts = getAllPosts().map((post) => `- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`);
+  const posts = (await listPublishedBlogPosts()).map((post) => `- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`);
 
   const text = `# Read Talk Pray: full text index
 
@@ -72,7 +58,7 @@ ${answers.join("\n\n")}
 
 Every book of the Bible is free to read at ${SITE}/bible (World English Bible, public domain).
 
-${await bibleSection()}
+${bibleSection()}
 
 ## Blog posts
 

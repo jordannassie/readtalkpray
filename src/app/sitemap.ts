@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { BOOKS } from "@/lib/bible/books";
-import { getAllPosts } from "@/lib/blog/posts";
+import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { listApprovedGroups } from "@/lib/groups/queries";
 import { SITE } from "@/lib/groups/seo";
 import { groupPublicPath } from "@/lib/groups/slug";
-import { CONTENT_DATE, articleLastModified, articlePath, articlesForTopic, liveArticles } from "@/lib/seo/content";
+import { CONTENT_DATE, articleLastModified, articlePath, articlesForTopic, publishedChristianityArticles } from "@/lib/seo/content";
 import { absoluteUrl } from "@/lib/seo/jsonld";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
 
@@ -12,10 +12,12 @@ const PAGES = ["/", "/why", "/christianity", "/blog", "/bible", "/privacy", "/te
 
 const latest = (dates: string[]) => dates.reduce((max, date) => (date > max ? date : max), "") || CONTENT_DATE;
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const groups = await listApprovedGroups().catch(() => []);
-  const posts = getAllPosts().map((post) => ({ path: `/blog/${post.slug}`, date: post.dateModified ?? post.date }));
-  const articles = liveArticles();
+  const posts = (await listPublishedBlogPosts()).map((post) => ({ path: `/blog/${post.slug}`, date: post.dateModified ?? post.date }));
+  const articles = await publishedChristianityArticles();
   const pageDates: Record<string, string> = {
     "/blog": latest(posts.map((post) => post.date)),
     "/christianity": latest(articles.map(articleLastModified)),
@@ -26,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...PAGES.map((path) => entry(path, pageDates[path])),
     ...posts.map((post) => entry(post.path, post.date)),
     ...articles.map((article) => entry(articlePath(article.slug), articleLastModified(article))),
-    ...TOPIC_HUBS.map((hub) => entry(topicPath(hub.slug), latest(articlesForTopic(hub).map(articleLastModified)))),
+    ...TOPIC_HUBS.map((hub) => entry(topicPath(hub.slug), latest(articlesForTopic(hub, articles).map(articleLastModified)))),
     ...BOOKS.flatMap((book) => [
       entry(`/bible/${book.slug}`),
       ...Array.from({ length: book.chapterCount }, (_, index) => entry(`/bible/${book.slug}/${index + 1}`)),

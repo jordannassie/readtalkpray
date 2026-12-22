@@ -5,13 +5,14 @@ import { GrowCta } from "@/components/christianity/GrowCta";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { publicMetadata } from "@/lib/groups/seo";
-import { articlePath, articlesForTopic, directAnswer } from "@/lib/seo/content";
+import { articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { breadcrumbJsonLd, collectionPageJsonLd, jsonLdGraph, jsonLdScript } from "@/lib/seo/jsonld";
 import { OG_SIZE, ogImageUrl } from "@/lib/seo/og";
 import { TOPIC_HUBS, getTopicHub, topicPath, type TopicHub } from "@/lib/seo/topics";
 
 type PageProps = { params: Promise<{ topic: string }> };
 
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -37,7 +38,7 @@ export default async function TopicHubPage({ params }: PageProps) {
   const { topic } = await params;
   const hub = getTopicHub(topic);
   if (!hub) notFound();
-  const articles = articlesForTopic(hub);
+  const articles = articlesForTopic(hub, await publishedChristianityArticles());
   const path = topicPath(hub.slug);
   const schema = jsonLdGraph(
     collectionPageJsonLd({

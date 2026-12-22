@@ -1,5 +1,8 @@
 import * as articlesModule from "@/lib/christianity/articles";
-import { ARTICLES, type ChristianityArticle } from "@/lib/christianity/articles";
+import { ARTICLES, type ArticleSearchItem, type ChristianityArticle } from "@/lib/christianity/articles";
+import { getPublishedArticles } from "@/lib/content/store";
+import type { ContentArticle } from "@/lib/content/types";
+import { getTopicHub } from "./topics";
 import type { TopicHub } from "./topics";
 
 /** Fields that newer article data carries. Every one is optional so older entries still render. */
@@ -60,9 +63,42 @@ export function articlePath(slug: string) {
   return `/christianity/${slug}`;
 }
 
-export function articlesForTopic(hub: TopicHub) {
-  return liveArticles().filter(
+export function articlesForTopic(hub: TopicHub, articles: SeoArticle[] = liveArticles()) {
+  return articles.filter(
     (article) =>
       article.topicSlug === hub.slug || hub.aliases.includes(article.topic) || hub.articles.includes(article.slug),
   );
+}
+
+export function seoArticleFromContent(article: ContentArticle): SeoArticle {
+  const hub = article.topicSlug ? getTopicHub(article.topicSlug) : undefined;
+  return {
+    slug: article.slug,
+    title: article.title,
+    topic: (hub?.name ?? "Christian Living") as ChristianityArticle["topic"],
+    topicSlug: (article.topicSlug ?? "christian-living") as ChristianityArticle["topicSlug"],
+    keywords: article.keywords,
+    intro: article.intro,
+    answerSummary: article.answerSummary,
+    faq: article.faq,
+    references: article.references,
+    paragraphs: article.paragraphs,
+    sections: article.sections,
+    image: article.imageUrl ?? undefined,
+    cta: article.cta ?? undefined,
+    author: article.author,
+    publishedAt: article.publishedAt?.slice(0, 10),
+    updatedAt: article.updatedAt?.slice(0, 10),
+  };
+}
+
+export async function publishedChristianityArticles(): Promise<SeoArticle[]> {
+  const published = await getPublishedArticles();
+  return published
+    .filter((article) => !REDIRECTS.has(article.slug))
+    .map(seoArticleFromContent);
+}
+
+export function searchIndexFromArticles(articles: SeoArticle[]): ArticleSearchItem[] {
+  return articles.map(({ slug, title, topic, topicSlug, intro, keywords }) => ({ slug, title, topic, topicSlug, intro, keywords }));
 }

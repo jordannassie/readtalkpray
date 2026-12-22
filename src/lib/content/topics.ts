@@ -47,9 +47,9 @@ export function topicSlugForBlogCategory(category: string) {
 }
 
 const TOPIC_CTAS: Record<string, ContentCta> = {
-  "the-bible": { label: "Read the Bible", href: "/app/bible/john/1" },
-  prayer: { label: "Read the Bible", href: "/app/bible/matthew/6" },
-  "jesus-christ": { label: "Read the Gospel of John", href: "/app/bible/john/1" },
+  "the-bible": { label: "Read the Bible", href: "/bible/john/1" },
+  prayer: { label: "Read the Bible", href: "/bible/matthew/6" },
+  "jesus-christ": { label: "Read the Gospel of John", href: "/bible/john/1" },
 };
 
 export function ctaForTopic(topicSlug: string | null): ContentCta {

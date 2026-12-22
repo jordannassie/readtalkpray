@@ -151,13 +151,19 @@ async function checkSite(base) {
     const response = await fetch(`${origin}${pathname}`, { redirect: "follow" });
     return { status: response.status, text: await response.text(), type: response.headers.get("content-type") ?? "" };
   };
-  for (const pathname of ["/blog", "/feed.xml", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt", "/christianity/topics/jesus-christ"]) {
+  for (const pathname of ["/blog", "/feed.xml", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt", "/christianity", "/christianity/who-is-jesus", "/christianity/topics/jesus-christ", "/christianity/topics/god-holy-spirit", "/bible", "/bible/john", "/bible/john/1"]) {
     const { status } = await get(pathname);
     if (status !== 200) fail(`${pathname} returned ${status}`);
     else ok();
   }
-  const bible = await get("/bible");
-  if (bible.status !== 200) warn(`/bible returned ${bible.status} (the sitemap and llms.txt link to it)`);
+  const article = await get("/christianity/who-is-jesus");
+  if (!/<h1[^>]*>Who Is Jesus\?/.test(article.text)) fail("/christianity/who-is-jesus is missing the question as H1");
+  else ok();
+  if (!/Short answer/.test(article.text)) fail("/christianity/who-is-jesus is missing the short answer block");
+  else ok();
+  if (!/"@type":"FAQPage"/.test(article.text) || !/"@type":"QAPage"/.test(article.text)) fail("/christianity/who-is-jesus is missing FAQPage or QAPage JSON-LD");
+  else ok();
+  if (/\/app\/bible\//.test(article.text)) fail("/christianity/who-is-jesus still links to the noindex /app/bible reader");
   else ok();
   const shareImage = await get("/og?title=Read%20Talk%20Pray");
   if (shareImage.status !== 200 || !shareImage.type.startsWith("image/")) fail(`/og returned ${shareImage.status} ${shareImage.type}`);
