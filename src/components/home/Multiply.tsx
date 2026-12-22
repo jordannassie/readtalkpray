@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { GRAIN_BACKGROUND } from "@/lib/demo/data";
 
 const GRAPHIC =
@@ -21,13 +21,14 @@ export function Multiply() {
           <p className="mt-4 max-w-md text-lg leading-relaxed text-white/85">
             Read the Bible. Talk about it. Pray together. Then help someone else do the same.
           </p>
-          <Link
+          <StartGroupLink
             href="/app/start"
+            source="homepage_multiply"
             className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#1976F3]"
           >
             Start a Group
             <ArrowRight size={16} />
-          </Link>
+          </StartGroupLink>
         </div>
         <Image
           src={GRAPHIC}

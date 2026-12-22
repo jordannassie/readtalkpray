@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { FaqSection } from "@/components/bible-study/FaqSection";
 import { FormatSection } from "@/components/bible-study/FormatSection";
@@ -74,9 +75,9 @@ export default async function BibleStudyCityPage({ params }: { params: Promise<P
             Looking for a small-group Bible study in {place}? Start a Read Talk Pray group with friends—or ask Jordan to personally help you host night one.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href={startHref} className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+            <StartGroupLink href={startHref} source="bible_study_city" city={city.name} state={city.stateAbbr} className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
               Start a Group in {city.name}
-            </Link>
+            </StartGroupLink>
             <Link href="#ask-jordan" className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-6 text-sm font-semibold">
               Ask Jordan for help
             </Link>
@@ -150,9 +151,9 @@ export default async function BibleStudyCityPage({ params }: { params: Promise<P
             <Link href="/why" className="inline-flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1976F3] ring-1 ring-[#d5deea]">
               Why Read Talk Pray
             </Link>
-            <Link href={startHref} className="inline-flex h-11 items-center rounded-full bg-[#1976F3] px-4 text-sm font-semibold text-white">
+            <StartGroupLink href={startHref} source="bible_study_city_footer" city={city.name} state={city.stateAbbr} className="inline-flex h-11 items-center rounded-full bg-[#1976F3] px-4 text-sm font-semibold text-white">
               Start in {city.name}
-            </Link>
+            </StartGroupLink>
           </div>
         </section>
 
