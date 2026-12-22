@@ -116,6 +116,23 @@ test("scripture links point at the public Bible", () => {
   assert.equal(scriptureHref("Unknown 1:1"), null);
 });
 
+test("Spanish scripture links resolve with and without accents", () => {
+  assert.equal(scriptureHref("Juan 3:16"), "/bible/john/3");
+  assert.equal(scriptureHref("Mateo 9:35"), "/bible/matthew/9");
+  assert.equal(scriptureHref("Isaías 53:5"), "/bible/isaiah/53");
+  assert.equal(scriptureHref("Isaias 53:5"), "/bible/isaiah/53");
+  assert.equal(scriptureHref("Génesis 1:1"), "/bible/genesis/1");
+  assert.equal(scriptureHref("Salmos 23:1"), "/bible/psalms/23");
+  assert.equal(scriptureHref("Salmo 23:1"), "/bible/psalms/23");
+  assert.equal(scriptureHref("Hechos 2:38"), "/bible/acts/2");
+  assert.equal(scriptureHref("Romanos 8:28"), "/bible/romans/8");
+  assert.equal(scriptureHref("1 Corintios 13:4"), "/bible/1-corinthians/13");
+  assert.equal(scriptureHref("Apocalipsis 21:4"), "/bible/revelation/21");
+  assert.equal(scriptureHref("1 Juan 5:14–15"), "/bible/1-john/5");
+  assert.equal(scriptureHref("Éxodo 20:1"), "/bible/exodus/20");
+  assert.equal(scriptureHref("Exodo 20:1"), "/bible/exodus/20");
+});
+
 test("new questions are searchable articles with images", () => {
   assert.equal(QUESTION_CARDS.length, 10);
   for (const card of QUESTION_CARDS) {

@@ -35,6 +35,9 @@ test("each rule reports a problem", () => {
     [{ references: [] }, /2 Scripture references/],
     [{ references: ["Ephesians 2:8", "Hezekiah 3:1"] }, /not a valid/],
     [{ intro: "TBD" }, /placeholders/],
+    [{ intro: "Remember the TODO before publishing." }, /placeholders/],
+    [{ intro: "Fill in [TODO] here." }, /placeholders/],
+    [{ intro: "TODO: write the summary." }, /placeholders/],
     [{ intro: "As the NIV puts it." }, /never NIV/],
     [{ intro: "Join the Murfreesboro Group." }, /not real/],
     [{ intro: "Read [more](/christianity/not-a-page)." }, /Broken internal link/],
@@ -44,6 +47,32 @@ test("each rule reports a problem", () => {
     assert.equal(report.ok, false);
     assert.match(report.errors.join(" "), message);
   }
+});
+
+test("Spanish todo/todos are not treated as placeholders", () => {
+  const spanish: DraftContent = {
+    ...draft,
+    slug: "quien-es-jesus",
+    title: "¿Quién es Jesús?",
+    intro: "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree no se pierda.",
+    sections: [
+      {
+        heading: "La promesa",
+        paragraphs: [
+          words(80) + " Dios ofrece vida eterna a todos los que creen. El evangelio es para todo el mundo.",
+        ],
+      },
+      { heading: "La cruz", paragraphs: [words(90)] },
+      { heading: "La respuesta", paragraphs: [words(90)] },
+    ],
+    references: ["Juan 3:16", "Romanos 8:28"],
+    faq: [
+      { question: "¿Quién puede creer?", answer: "Todo aquel que pone su fe en Jesús." },
+      { question: "¿Es para todos?", answer: "Sí, la invitación es para todos." },
+      { question: "¿Qué debo hacer?", answer: "Confía en Jesús y síguelo." },
+    ],
+  };
+  assert.deepEqual(checkQuality(spanish, context), { ok: true, errors: [], warnings: [] });
 });
 
 test("quoted Scripture asks for a KJV or WEB citation", () => {
@@ -57,6 +86,29 @@ test("reference format", () => {
   }
   for (const reference of ["John 30:1", "Second Peter", "Grace 1:1", ""]) {
     assert.equal(isValidReference(reference), false, reference);
+  }
+});
+
+test("Spanish Scripture references are valid", () => {
+  for (const reference of [
+    "Juan 3:16",
+    "Mateo 9:35",
+    "Isaías 53:5",
+    "Isaias 53:5",
+    "Génesis 1:1",
+    "Genesis 1:1",
+    "Salmos 23:1",
+    "Salmo 23",
+    "Hechos 2:38",
+    "Romanos 8:28",
+    "1 Corintios 13:4",
+    "Apocalipsis 21:4",
+    "Éxodo 20:1",
+    "Exodo 20:1",
+    "1 Juan 5:14–15",
+    "Judas 24",
+  ]) {
+    assert.equal(isValidReference(reference), true, reference);
   }
 });
 

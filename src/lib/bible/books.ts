@@ -89,3 +89,121 @@ export function getBookByOrder(order: number): BookMeta | undefined {
 
 export const OLD_TESTAMENT = BOOKS.filter((b) => b.testament === "old");
 export const NEW_TESTAMENT = BOOKS.filter((b) => b.testament === "new");
+
+/** Lowercase and strip diacritics so "Isaías" and "Isaias" resolve the same way. */
+export function normalizeBookName(name: string) {
+  return name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+}
+
+/**
+ * Spanish Protestant Bible book names (Reina-Valera style), plus common
+ * singular/plural and abbreviation variants. Accents are optional at lookup
+ * time via {@link normalizeBookName}.
+ */
+export const ES_BOOK_ALIASES: Record<string, string[]> = {
+  genesis: ["génesis", "gn", "gén"],
+  exodus: ["éxodo", "ex", "éx"],
+  leviticus: ["levítico", "lv", "lev"],
+  numbers: ["números", "nm", "núm"],
+  deuteronomy: ["deuteronomio", "dt", "deut"],
+  joshua: ["josué", "jos"],
+  judges: ["jueces", "jue"],
+  ruth: ["rut", "rt"],
+  "1-samuel": ["1 samuel", "1 sam", "1 s"],
+  "2-samuel": ["2 samuel", "2 sam", "2 s"],
+  "1-kings": ["1 reyes", "1 re", "1 r"],
+  "2-kings": ["2 reyes", "2 re", "2 r"],
+  "1-chronicles": ["1 crónicas", "1 cr"],
+  "2-chronicles": ["2 crónicas", "2 cr"],
+  ezra: ["esdras", "esd"],
+  nehemiah: ["nehemías", "neh"],
+  esther: ["ester", "est"],
+  job: ["job"],
+  psalms: ["salmos", "salmo", "sal"],
+  proverbs: ["proverbios", "prov", "pr"],
+  ecclesiastes: ["eclesiastés", "ecl", "ec"],
+  "song-of-solomon": ["cantares", "cantar de los cantares", "cantar", "cnt", "cant"],
+  isaiah: ["isaías", "is", "isa"],
+  jeremiah: ["jeremías", "jer"],
+  lamentations: ["lamentaciones", "lam", "lm"],
+  ezekiel: ["ezequiel", "ez", "eze"],
+  daniel: ["daniel", "dn", "dan"],
+  hosea: ["oseas", "os"],
+  joel: ["joel", "jl"],
+  amos: ["amós", "am"],
+  obadiah: ["abdías", "abd"],
+  jonah: ["jonás", "jon"],
+  micah: ["miqueas", "mi", "miq"],
+  nahum: ["nahúm", "nah"],
+  habakkuk: ["habacuc", "hab"],
+  zephaniah: ["sofonías", "sof"],
+  haggai: ["hageo", "hag"],
+  zechariah: ["zacarías", "zac"],
+  malachi: ["malaquías", "mal"],
+  matthew: ["mateo", "mt", "mat"],
+  mark: ["marcos", "mr", "mc", "mar"],
+  luke: ["lucas", "lc", "luc"],
+  john: ["juan", "jn"],
+  acts: ["hechos", "hch", "hech"],
+  romans: ["romanos", "ro", "rom"],
+  "1-corinthians": ["1 corintios", "1 co", "1 cor"],
+  "2-corinthians": ["2 corintios", "2 co", "2 cor"],
+  galatians: ["gálatas", "gá", "gál"],
+  ephesians: ["efesios", "ef"],
+  philippians: ["filipenses", "fil", "flp"],
+  colossians: ["colosenses", "col"],
+  "1-thessalonians": ["1 tesalonicenses", "1 ts", "1 tes"],
+  "2-thessalonians": ["2 tesalonicenses", "2 ts", "2 tes"],
+  "1-timothy": ["1 timoteo", "1 ti", "1 tim"],
+  "2-timothy": ["2 timoteo", "2 ti", "2 tim"],
+  titus: ["tito", "tit"],
+  philemon: ["filemón", "flm", "filem"],
+  hebrews: ["hebreos", "he", "heb"],
+  james: ["santiago", "jacobo", "stg", "sant"],
+  "1-peter": ["1 pedro", "1 p", "1 pe", "1 ped"],
+  "2-peter": ["2 pedro", "2 p", "2 pe", "2 ped"],
+  "1-john": ["1 juan", "1 jn", "1 j"],
+  "2-john": ["2 juan", "2 jn", "2 j"],
+  "3-john": ["3 juan", "3 jn", "3 j"],
+  jude: ["judas", "jud"],
+  revelation: ["apocalipsis", "ap", "apoc"],
+};
+
+/** Extra English forms that are not the canonical `book.name`. */
+const EN_BOOK_ALIASES: Record<string, string[]> = {
+  psalms: ["psalm"],
+  "song-of-solomon": ["song of songs", "song of solomon"],
+};
+
+const BOOK_BY_NORMALIZED_NAME = new Map<string, BookMeta>();
+
+for (const book of BOOKS) {
+  const names = [
+    book.name,
+    book.shortName,
+    ...(EN_BOOK_ALIASES[book.slug] ?? []),
+    ...(ES_BOOK_ALIASES[book.slug] ?? []),
+  ];
+  for (const name of names) {
+    BOOK_BY_NORMALIZED_NAME.set(normalizeBookName(name), book);
+  }
+}
+
+/** Resolve an English or Spanish book title (accents optional) to its metadata. */
+export function getBookByName(name: string): BookMeta | undefined {
+  return BOOK_BY_NORMALIZED_NAME.get(normalizeBookName(name));
+}
+
+/**
+ * Book names longest-first for prefix matching in references like
+ * "Cantar de los Cantares 1:1" or "1 Juan 5:14".
+ */
+export const BOOK_REFERENCE_NAMES: { name: string; book: BookMeta }[] = [
+  ...BOOK_BY_NORMALIZED_NAME.entries(),
+]
+  .map(([name, book]) => ({ name, book }))
+  .sort((a, b) => b.name.length - a.name.length || a.name.localeCompare(b.name));

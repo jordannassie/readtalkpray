@@ -1,4 +1,4 @@
-import { BOOKS } from "../bible/books";
+import { getBookByName } from "../bible/books";
 import type { ContentFaq, ContentSection, ContentType } from "./types";
 
 export type DraftContent = {
@@ -43,7 +43,9 @@ export const DEMO_NAMES = [
 ];
 
 const NOT_PUBLIC_DOMAIN = /\b(NIV|ESV|NLT|NASB|NKJV|CSB|MSG|NRSV|AMP|TPT)\b/;
-const PLACEHOLDER = /\b(TODO|TBD|FIXME|lorem ipsum)\b|\[(insert|add|your)\b[^\]]*\]/i;
+/** Case-sensitive TODO so Spanish "todo"/"todos" are never flagged; TBD/FIXME stay case-insensitive. */
+const PLACEHOLDER_TODO = /\bTODO\b|\[TODO\]|TODO:/;
+const PLACEHOLDER_OTHER = /\b(?:TBD|FIXME)\b|lorem ipsum|\[(?:insert|add|your)\b[^\]]*\]/i;
 const CITATION = /\((?:[1-3] )?[A-Z][A-Za-z]+(?: of [A-Z][a-z]+)? \d+:\d+(?:[–-]\d+)?, (?:KJV|WEB)\)/;
 const QUOTED_PASSAGE = /["“][^"“”]{40,}["”]/g;
 
@@ -56,9 +58,9 @@ export function countWords(text: string) {
   return plain ? plain.split(" ").length : 0;
 }
 
-const BOOK_CHAPTERS = new Map(BOOKS.map((book) => [book.name.toLowerCase(), book.chapterCount]));
-BOOK_CHAPTERS.set("psalm", 150);
-BOOK_CHAPTERS.set("song of songs", 8);
+function hasPlaceholder(text: string) {
+  return PLACEHOLDER_TODO.test(text) || PLACEHOLDER_OTHER.test(text);
+}
 
 /** True when the reference names a real book and a chapter that book has. */
 export function isValidReference(reference: string) {
@@ -67,11 +69,12 @@ export function isValidReference(reference: string) {
     .replace(/,?\s*\(?(KJV|WEB)\)?$/, "")
     .match(/^(.+?) (\d+)(?::\d+(?:[–-]\d+(?::\d+)?)?(?:, ?\d+(?:[–-]\d+)?)*|[–-]\d+)?$/);
   if (!match) return false;
-  const chapters = BOOK_CHAPTERS.get(match[1].toLowerCase());
+  const book = getBookByName(match[1]);
+  if (!book) return false;
   const chapter = Number(match[2]);
   // One-chapter books are cited by verse alone, such as "Jude 24".
-  if (chapters === 1 && !reference.includes(":")) return chapter >= 1;
-  return Boolean(chapters) && chapter >= 1 && chapter <= (chapters as number);
+  if (book.chapterCount === 1 && !reference.includes(":")) return chapter >= 1;
+  return chapter >= 1 && chapter <= book.chapterCount;
 }
 
 function fullText(draft: DraftContent) {
@@ -105,7 +108,7 @@ export function checkQuality(draft: DraftContent, context: QualityContext): Qual
   const invalid = draft.references.filter((reference) => !isValidReference(reference));
   if (invalid.length) errors.push(`These references are not a valid "Book 1:2" form: ${invalid.join("; ")}.`);
 
-  if (PLACEHOLDER.test(text)) errors.push("Remove placeholders such as TODO, TBD, or lorem ipsum.");
+  if (hasPlaceholder(text)) errors.push("Remove placeholders such as TODO, TBD, or lorem ipsum.");
   const translation = text.match(NOT_PUBLIC_DOMAIN);
   if (translation) errors.push(`Quote only the KJV or WEB, never ${translation[1]}.`);
   for (const name of DEMO_NAMES) {
