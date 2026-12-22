@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Blog SEO + content checks.
-//   node scripts/seo-check.mjs              -> validate content/blog/*.mdx (no network)
+// Blog and site SEO + content checks.
+//   node scripts/seo-check.mjs              -> validate content/blog/*.mdx and config (no network)
 //   node scripts/seo-check.mjs <base-url>   -> also check a running site or deploy preview
 import fs from "node:fs";
 import path from "node:path";
@@ -28,10 +28,11 @@ function plainWords(markdown) {
 }
 
 function christianitySlugs() {
-  const files = ["src/lib/christianity/articles.ts", "src/lib/christianity/questions.ts"];
+  const dir = path.join(ROOT, "src", "lib", "christianity");
   const slugs = new Set();
-  for (const file of files) {
-    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+  for (const file of fs.readdirSync(dir, { recursive: true })) {
+    if (!String(file).endsWith(".ts") || String(file).endsWith(".test.ts")) continue;
+    const source = fs.readFileSync(path.join(dir, String(file)), "utf8");
     for (const match of source.matchAll(/slug:\s*"([^"]+)"/g)) slugs.add(match[1]);
   }
   return slugs;
@@ -137,19 +138,39 @@ function checkContent() {
   }
 }
 
+function checkRedirects() {
+  const config = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
+  if (!config.includes('"/christianity/does-god-hear-prayer"'))
+    warn("next.config.ts: no redirect for the duplicate /christianity/does-god-hear-prayer");
+  else ok();
+}
+
 async function checkSite(base) {
   const origin = base.replace(/\/$/, "");
   const get = async (pathname) => {
     const response = await fetch(`${origin}${pathname}`, { redirect: "follow" });
     return { status: response.status, text: await response.text(), type: response.headers.get("content-type") ?? "" };
   };
-  for (const pathname of ["/blog", "/feed.xml", "/llms.txt", "/sitemap.xml", "/robots.txt"]) {
+  for (const pathname of ["/blog", "/feed.xml", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt", "/christianity/topics/jesus-christ"]) {
     const { status } = await get(pathname);
     if (status !== 200) fail(`${pathname} returned ${status}`);
     else ok();
   }
+  const bible = await get("/bible");
+  if (bible.status !== 200) warn(`/bible returned ${bible.status} (the sitemap and llms.txt link to it)`);
+  else ok();
+  const shareImage = await get("/og?title=Read%20Talk%20Pray");
+  if (shareImage.status !== 200 || !shareImage.type.startsWith("image/")) fail(`/og returned ${shareImage.status} ${shareImage.type}`);
+  else ok();
+  const duplicate = await fetch(`${origin}/christianity/does-god-hear-prayer`, { redirect: "manual" });
+  if (![301, 308].includes(duplicate.status)) warn(`/christianity/does-god-hear-prayer returned ${duplicate.status} (expected a permanent redirect)`);
+  else ok();
   const robots = (await get("/robots.txt")).text;
   if (/Disallow:\s*\/blog/i.test(robots)) fail("robots.txt blocks /blog");
+  else ok();
+  if (/Disallow:\s*\/(christianity|bible)?\s*$/im.test(robots)) fail("robots.txt blocks the site, /christianity, or /bible");
+  else ok();
+  if (!/User-Agent:\s*GPTBot/i.test(robots)) warn("robots.txt does not name GPTBot");
   else ok();
   const sitemap = (await get("/sitemap.xml")).text;
   const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
@@ -184,6 +205,7 @@ async function checkSite(base) {
 }
 
 checkContent();
+checkRedirects();
 const base = process.argv[2];
 if (base) await checkSite(base);
 
