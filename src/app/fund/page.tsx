@@ -7,7 +7,7 @@ import { IMPACT_EXAMPLE_CENTS, REACH_DISCLAIMER, estimatedClicks, formatCount, f
 import { SITE, publicMetadata } from "@/lib/groups/seo";
 
 const FUND_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/Fund/Funds.png";
-const AD_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/Fund/ad.png";
+const AD_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/ad.png";
 const TITLE = "Bible Group Marketing Fund | Read Talk Pray";
 const DESCRIPTION =
   "Support marketing that helps people discover local Read Talk Pray Bible Groups. Learn how your giving can help introduce communities to Scripture, prayer, and fellowship.";
