@@ -7,10 +7,10 @@ export const HERO_VIDEO = "/video/read.mp4";
 export const HERO_VIDEO_POSTER = "/video/read-poster.jpg";
 
 export const GROUP_GUIDE_IMAGE =
-  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/book/boook3.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/boook3.png";
 
 export const GROUP_GUIDE_PDF =
-  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/book/Read_Talk_Pray_Start_a_Bible_Group_Guide_white_cover.pdf";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/Read_Talk_Pray_Start_a_Bible_Group_Guide_white_cover.pdf";
 
 export const DEMO_USER = {
   name: "Jordan",

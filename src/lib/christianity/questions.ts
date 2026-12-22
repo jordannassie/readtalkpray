@@ -1,6 +1,6 @@
 import type { ChristianityArticle } from "./articles";
 
-const IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/10%20more";
+const IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray";
 
 export const QUESTION_CARDS = [
   { slug: "why-does-god-allow-suffering", title: "Why Does God Allow Suffering?", image: `${IMAGE}/suffering.png` },

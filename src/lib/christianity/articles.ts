@@ -33,21 +33,21 @@ export const FEATURED = [
     title: "Who Is Jesus?",
     description: "Discover His life, His love, and why He changes everything.",
     button: "Learn About Jesus",
-    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/jesus.png",
+    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/jesus.png",
   },
   {
     slug: "why-get-baptized",
     title: "Why Get Baptized?",
     description: "A public step of faith that shows you're following Jesus.",
     button: "Learn About Baptism",
-    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/Baptisim.png",
+    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/Baptisim.png",
   },
   {
     slug: "why-join-a-bible-group",
     title: "Why Join a Bible Group?",
     description: "Read the Bible, talk about it, pray together, and grow in your faith.",
     button: "Learn About Groups",
-    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/groups.png",
+    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/groups.png",
   },
 ] as const;
 
@@ -239,7 +239,7 @@ export const ARTICLES: ChristianityArticle[] = [
     title: "How Do I Pray?",
     topic: "Prayer",
     keywords: ["prayer", "pray", "how to pray", "talk to god", "talking to god", "lords prayer", "ask"],
-    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/10%20more/how%20to%20pray.png",
+    image: "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/how%20to%20pray.png",
     intro: "Prayer is talking honestly with God. You do not need special language. You need a willing heart and the truth.",
     references: ["Matthew 6:9–13", "Philippians 4:6", "1 Thessalonians 5:17", "Romans 8:26"],
     paragraphs: [],
