@@ -329,3 +329,35 @@ a {
   border-top: 1px solid #e5e7eb;
   margin: 2.4em 0;
 }
+
+.rtp-audio-range {
+  accent-color: #1976f3;
+}
+.rtp-audio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #1976f3;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(25, 118, 243, 0.35);
+  cursor: pointer;
+}
+.rtp-audio-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #1976f3;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(25, 118, 243, 0.35);
+  cursor: pointer;
+}
+.rtp-audio-range:disabled::-webkit-slider-thumb {
+  background: #98a2b3;
+  box-shadow: none;
+}
+.rtp-audio-range:disabled::-moz-range-thumb {
+  background: #98a2b3;
+  box-shadow: none;
+}
