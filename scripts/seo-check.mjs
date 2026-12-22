@@ -173,6 +173,9 @@ async function checkSite(base) {
     "/bible-study",
     "/bible-study/texas",
     "/bible-study/texas/austin",
+    "/bible-study/host-kit",
+    "/bible-study/world/united-kingdom",
+    "/bible-study/world/united-kingdom/london",
   ]) {
     const { status } = await get(pathname);
     if (status !== 200) fail(`${pathname} returned ${status}`);
@@ -209,7 +212,17 @@ async function checkSite(base) {
   if (!/User-Agent:\s*GPTBot/i.test(robots)) warn("robots.txt does not name GPTBot");
   else ok();
   const sitemap = (await get("/sitemap.xml")).text;
-  for (const path of ["/bible/verses", "/bible/verses/anxiety", "/es/christianity", "/es/christianity/who-is-jesus", "/bible-study", "/bible-study/texas/austin"]) {
+  for (const path of [
+    "/bible/verses",
+    "/bible/verses/anxiety",
+    "/es/christianity",
+    "/es/christianity/who-is-jesus",
+    "/bible-study",
+    "/bible-study/texas/austin",
+    "/bible-study/host-kit",
+    "/bible-study/world/united-kingdom",
+    "/bible-study/world/united-kingdom/london",
+  ]) {
     if (!sitemap.includes(path)) fail(`sitemap.xml is missing ${path}`);
     else ok();
   }
@@ -222,12 +235,37 @@ async function checkSite(base) {
   else ok();
   if (!/Ask Jordan for help/.test(cityHtml)) fail("/bible-study/texas/austin is missing the Jordan host form");
   else ok();
+  const worldCity = await get("/bible-study/world/united-kingdom/london");
+  const worldHtml = worldCity.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/<h1[^>]*>Bible Study in London, United Kingdom/.test(worldHtml)) fail("/bible-study/world/united-kingdom/london is missing the city H1");
+  else ok();
+  if (!/"@type":"FAQPage"/.test(worldHtml) || !/"@type":"BreadcrumbList"/.test(worldHtml) || !/"@type":"HowTo"/.test(worldHtml))
+    fail("/bible-study/world/united-kingdom/london is missing FAQPage, BreadcrumbList, or HowTo JSON-LD");
+  else ok();
+  if (!/Ask Jordan for help/.test(worldHtml)) fail("/bible-study/world/united-kingdom/london is missing the Jordan host form");
+  else ok();
+  if (!/"addressCountry":"GB"/.test(worldHtml) && !/"addressCountry": "GB"/.test(worldHtml))
+    fail("/bible-study/world/united-kingdom/london JSON-LD is missing addressCountry GB");
+  else ok();
+  const hostKit = await get("/bible-study/host-kit");
+  const hostKitHtml = hostKit.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/How to Start Your First Bible Group/.test(hostKitHtml)) fail("/bible-study/host-kit is missing the Host Kit H1");
+  else ok();
+  if (!/brand\/logo-black\.(webp|png)/.test(hostKitHtml)) fail("/bible-study/host-kit is missing the official Read Talk Pray logo");
+  else ok();
+  if (!/"@type":"HowTo"/.test(hostKitHtml) || !/"@type":"WebPage"/.test(hostKitHtml))
+    fail("/bible-study/host-kit is missing HowTo or WebPage JSON-LD");
+  else ok();
   const hub = await get("/bible-study");
   const hubHtml = hub.text.replace(/<!--[\s\S]*?-->/g, "");
   if (!/Start or Join a Bible Study Group in Your City/.test(hubHtml)) fail("/bible-study is missing the hub H1");
   else ok();
+  if (!/Browse by country/i.test(hubHtml)) fail("/bible-study is missing the global countries browse section");
+  else ok();
   const llms = (await get("/llms.txt")).text;
   if (!/bible-study/.test(llms)) fail("llms.txt is missing the bible-study hub");
+  else ok();
+  if (!/host-kit/.test(llms)) fail("llms.txt is missing the Host Kit");
   else ok();
   const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
   for (const file of files) {
