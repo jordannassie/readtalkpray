@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 
 export const BELIEFS = [
   {
@@ -354,9 +355,9 @@ export function Beliefs() {
                   <Link href="/#groups" className="inline-flex h-11 items-center justify-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white">
                     Find a Group
                   </Link>
-                  <Link href="/app/start" className="inline-flex h-11 items-center justify-center rounded-full border border-white/30 px-5 text-sm font-semibold text-white">
+                  <StartGroupLink href="/app/start" source="homepage_beliefs" className="inline-flex h-11 items-center justify-center rounded-full border border-white/30 px-5 text-sm font-semibold text-white">
                     Start a Group
-                  </Link>
+                  </StartGroupLink>
                 </div>
               </div>
             </div>
@@ -390,9 +391,9 @@ export function Beliefs() {
                 <p className="mt-1 text-sm leading-relaxed text-white/75">Participate in monthly Read Talk Pray leadership Zoom calls to grow and encourage other leaders.</p>
               </li>
             </ol>
-            <Link href="/app/start" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white">
+            <StartGroupLink href="/app/start" source="homepage_leading" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white">
               Start a Group
-            </Link>
+            </StartGroupLink>
           </Dropdown>
         </div>
       </div>

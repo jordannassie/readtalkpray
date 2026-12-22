@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { FormatSection } from "@/components/bible-study/FormatSection";
 import { JordanHostCard } from "@/components/bible-study/JordanHostCard";
@@ -65,9 +66,9 @@ export default async function BibleStudyStatePage({ params }: { params: Promise<
             Start a Read Talk Pray group in {state.name}, or join one that is already meeting. Every gathering follows the same simple pattern: Read, Talk, Pray.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href={startHref} className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+            <StartGroupLink href={startHref} source="bible_study_state" state={state.abbr} className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
               Start a Group in {state.name}
-            </Link>
+            </StartGroupLink>
             <Link href="/bible-study" className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-6 text-sm font-semibold">
               All U.S. cities
             </Link>
@@ -114,9 +115,9 @@ export default async function BibleStudyStatePage({ params }: { params: Promise<
           <Link href="/christianity" className="inline-flex h-11 items-center rounded-full bg-[#f8fafc] px-4 text-sm font-semibold text-[#1976F3] ring-1 ring-[#d5deea]">
             Christianity answers
           </Link>
-          <Link href={startGroupHref()} className="inline-flex h-11 items-center rounded-full bg-[#1976F3] px-4 text-sm font-semibold text-white">
+          <StartGroupLink href={startGroupHref()} source="bible_study_state_footer" state={state.abbr} className="inline-flex h-11 items-center rounded-full bg-[#1976F3] px-4 text-sm font-semibold text-white">
             Start a Group
-          </Link>
+          </StartGroupLink>
         </section>
       </main>
       <SiteFooter />

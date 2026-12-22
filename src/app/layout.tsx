@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { RegisterServiceWorker } from "@/components/app/RegisterServiceWorker";
 import { SHARE_IMAGE } from "@/components/brand/logos";
 import { SITE } from "@/lib/groups/seo";
@@ -61,6 +62,7 @@ export default function RootLayout({
         {/* Not in metadata.alternates: any page that sets a canonical URL replaces that whole object. */}
         <link rel="alternate" type="application/rss+xml" title="Read Talk Pray Blog" href="/feed.xml" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLdGraph(organizationJsonLd(), websiteJsonLd())) }} />
+        <GoogleAnalytics />
         <RegisterServiceWorker />
         <DemoAuthProvider>{children}</DemoAuthProvider>
       </body>

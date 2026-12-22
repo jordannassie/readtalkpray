@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { HostInterestForm } from "@/components/bible-study/HostInterestForm";
 import { JORDAN_PHOTO } from "@/lib/bible-study/types";
 import { startGroupHref } from "@/lib/bible-study/cities";
@@ -43,12 +44,15 @@ export function JordanHostCard({ cityName, stateAbbr, stateName, startHref }: Pr
             </p>
           </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link
+            <StartGroupLink
               href={href}
+              source="jordan_host_card"
+              city={cityName}
+              state={stateAbbr || stateName}
               className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white"
             >
               {cityName ? `Start a Group in ${cityName}` : stateName ? `Start a Group in ${stateName}` : "Start a Group"}
-            </Link>
+            </StartGroupLink>
             <Link
               href="/why"
               className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-5 text-sm font-semibold text-[#142033]"

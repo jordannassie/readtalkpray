@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { trackHostFormSubmit } from "@/lib/analytics";
 import { GROUP_FORMATS } from "@/lib/bible-study/types";
 
 const fieldClass =
@@ -33,6 +34,11 @@ export function HostInterestForm({ city = "", state = "", formId = "bible-study-
         body: body.toString(),
       });
       if (!response.ok) throw new Error("The message could not be sent.");
+      trackHostFormSubmit({
+        city: String(data.get("city") || city || ""),
+        state: String(data.get("state") || state || ""),
+        group_type: String(data.get("groupType") || ""),
+      });
       setStatus("ok");
       form.reset();
     } catch (caught) {

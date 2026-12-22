@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { CitySearch } from "@/components/bible-study/CitySearch";
 import { FaqSection } from "@/components/bible-study/FaqSection";
@@ -63,9 +64,9 @@ export default function BibleStudyHubPage() {
                 Read Talk Pray helps people across America gather around Scripture—no building, paid local staff, or mandatory donations required. Find your city and start a group in about two minutes.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href={startGroupHref()} className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+                <StartGroupLink href={startGroupHref()} source="bible_study_hub" className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
                   Start a Group
-                </Link>
+                </StartGroupLink>
                 <Link href="/#groups" className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-6 text-sm font-semibold text-[#142033]">
                   Find a Group
                 </Link>

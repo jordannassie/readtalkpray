@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Calendar, Check, ChevronLeft, Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { GroupMembersDisplay } from "@/components/groups/GroupMembersDisplay";
 import { JoinGroupForm } from "@/components/groups/JoinGroupForm";
 import { LeaderFaces } from "@/components/groups/LeaderFaces";
@@ -283,9 +283,9 @@ export function GroupFinder({ groups }: { groups: PublicGroup[] }) {
                             Expand to 50 Miles
                           </button>
                         ) : (
-                          <Link href="/app/start" className="inline-flex h-11 items-center justify-center rounded-full bg-[#1976F3] px-4 text-sm font-semibold text-white">
+                          <StartGroupLink href="/app/start" source="homepage_finder_empty" className="inline-flex h-11 items-center justify-center rounded-full bg-[#1976F3] px-4 text-sm font-semibold text-white">
                             Start a Group
-                          </Link>
+                          </StartGroupLink>
                         )}
                       </div>
                     </>
@@ -380,10 +380,10 @@ export function GroupFinder({ groups }: { groups: PublicGroup[] }) {
             <h2 className="text-2xl font-semibold tracking-tight">Don’t see a group near you?</h2>
             <p className="mt-2 max-w-xl text-base text-[#52627a]">Start one. All you need is a Bible and a few people. Meet any day, any time, anywhere, for about one hour.</p>
           </div>
-          <Link href="/app/start" className="mt-4 inline-flex h-12 min-h-11 items-center justify-center gap-2 rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white sm:mt-0">
+          <StartGroupLink href="/app/start" source="homepage_finder" className="mt-4 inline-flex h-12 min-h-11 items-center justify-center gap-2 rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white sm:mt-0">
             Start a Group
             <ArrowRight size={16} aria-hidden />
-          </Link>
+          </StartGroupLink>
         </section>
       </div>
 
