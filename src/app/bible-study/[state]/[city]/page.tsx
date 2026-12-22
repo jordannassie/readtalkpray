@@ -81,6 +81,9 @@ export default async function BibleStudyCityPage({ params }: { params: Promise<P
             <Link href="#ask-jordan" className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-6 text-sm font-semibold">
               Ask Jordan for help
             </Link>
+            <Link href="/bible-study/host-kit" className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-6 text-sm font-semibold">
+              Free Host Kit
+            </Link>
           </div>
         </header>
 
@@ -144,6 +147,9 @@ export default async function BibleStudyCityPage({ params }: { params: Promise<P
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/bible/john" className="inline-flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1976F3] ring-1 ring-[#d5deea]">
               Read the Gospel of John
+            </Link>
+            <Link href="/bible-study/host-kit" className="inline-flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1976F3] ring-1 ring-[#d5deea]">
+              Free Host Kit
             </Link>
             <Link href="/christianity" className="inline-flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1976F3] ring-1 ring-[#d5deea]">
               Explore Christianity

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BibleCta } from "@/components/bible/BibleCta";
 import { Breadcrumbs } from "@/components/bible/Breadcrumbs";
+import { StartBibleStudyBanner } from "@/components/bible-study/StartBibleStudyBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { loadTopicVerses } from "@/lib/bible/verse-text";
@@ -177,6 +178,7 @@ export default async function BibleVerseTopicPage({ params }: PageProps) {
           </ul>
         </section>
 
+        <StartBibleStudyBanner source="verse_topic" />
         <BibleCta />
       </main>
       <SiteFooter />

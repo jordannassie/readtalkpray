@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { BibleCta } from "@/components/bible/BibleCta";
 import { breadcrumbJsonLd, Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { PublicBibleChapter } from "@/components/bible/PublicBibleChapter";
+import { StartBibleStudyBanner } from "@/components/bible-study/StartBibleStudyBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BOOKS, getBook } from "@/lib/bible/books";
@@ -86,6 +87,7 @@ export default async function PublicBibleChapterPage({ params }: PageProps) {
             {getBookGuide(book.slug) ? `${book.name} study guide and all chapters` : `All chapters of ${book.name}`}
           </Link>
         </p>
+        <StartBibleStudyBanner source="bible_chapter" />
         <BibleCta />
       </main>
       <SiteFooter />

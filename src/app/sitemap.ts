@@ -1,6 +1,15 @@
 import type { MetadataRoute } from "next";
 import { BOOKS } from "@/lib/bible/books";
-import { cityPath, listCities, listStates, statePath } from "@/lib/bible-study";
+import {
+  cityPath,
+  listCities,
+  listStates,
+  listWorldCities,
+  listWorldCountries,
+  statePath,
+  worldCityPath,
+  worldCountryPath,
+} from "@/lib/bible-study";
 import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible/verse-topics";
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { listApprovedGroups } from "@/lib/groups/queries";
@@ -14,6 +23,7 @@ const PAGES = [
   "/",
   "/why",
   "/bible-study",
+  "/bible-study/host-kit",
   "/christianity",
   "/es/christianity",
   "/blog",
@@ -56,6 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]),
     ...listStates().map((state) => entry(statePath(state.slug))),
     ...listCities().map((city) => entry(cityPath(city))),
+    ...listWorldCountries().map((country) => entry(worldCountryPath(country.slug))),
+    ...listWorldCities().map((city) => entry(worldCityPath(city))),
     ...groups.filter((group) => !group.is_demo).map((group) => ({ url: `${SITE}${groupPublicPath(group)}` })),
   ];
 }

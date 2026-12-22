@@ -55,6 +55,8 @@ export async function publishArticle(
   } catch (revalidateError) {
     warning = `Published, but pages were not revalidated: ${revalidateError instanceof Error ? revalidateError.message : "unknown error"}`;
   }
+  // IndexNow is non-throwing (safe error handling inside submitToIndexNow). Await so
+  // serverless runtimes finish the ping before freezing; failures never block publish.
   const indexNow = await submitToIndexNow([url]);
   return { ok: true, slug, path, url, indexNow, warning };
 }

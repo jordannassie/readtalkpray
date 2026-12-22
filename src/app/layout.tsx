@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { MicrosoftClarity } from "@/components/analytics/MicrosoftClarity";
 import { RegisterServiceWorker } from "@/components/app/RegisterServiceWorker";
 import { SHARE_IMAGE } from "@/components/brand/logos";
 import { SITE } from "@/lib/groups/seo";
@@ -49,6 +50,9 @@ export const metadata: Metadata = {
     description,
     images: [SHARE_IMAGE],
   },
+  verification: {
+    google: "aoPzG3nQogKVUez1999dEUTyCxgd1Apa_lPHaTEgj1Q",
+  },
 };
 
 export default function RootLayout({
@@ -63,6 +67,7 @@ export default function RootLayout({
         <link rel="alternate" type="application/rss+xml" title="Read Talk Pray Blog" href="/feed.xml" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLdGraph(organizationJsonLd(), websiteJsonLd())) }} />
         <GoogleAnalytics />
+        <MicrosoftClarity />
         <RegisterServiceWorker />
         <DemoAuthProvider>{children}</DemoAuthProvider>
       </body>

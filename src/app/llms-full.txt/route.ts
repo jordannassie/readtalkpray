@@ -58,10 +58,11 @@ export async function GET() {
 
 Short index: ${SITE}/llms.txt
 
-## Bible study cities (United States)
+## Bible study cities (United States & world)
 
-Start or join a Read Talk Pray Bible study group in your U.S. city: ${SITE}/bible-study
-State and city pages help people find or host a simple Read, Talk, Pray gathering near them.
+Start or join a Read Talk Pray Bible study group in your city: ${SITE}/bible-study
+U.S. state pages and global country/city pages help people find or host a simple Read, Talk, Pray gathering near them.
+Free printable host kit: ${SITE}/bible-study/host-kit
 
 ## Question topics
 
