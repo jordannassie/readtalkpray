@@ -79,6 +79,9 @@ export function StartGroupForm({
   phone = null,
   application,
   published = null,
+  initialCity = "",
+  initialState = "",
+  initialCountry = "",
 }: {
   email: string;
   name?: string;
@@ -88,6 +91,9 @@ export function StartGroupForm({
   phone?: string | null;
   application?: OwnedApplication | null;
   published?: PublishedGroup | null;
+  initialCity?: string;
+  initialState?: string;
+  initialCountry?: string;
 }) {
   const router = useRouter();
   const editingApplication = application?.status === "pending" || application?.status === "changes_requested";
@@ -100,9 +106,9 @@ export function StartGroupForm({
   const [leaderName, setLeaderName] = useState(published?.leader_name || (editing ? application?.leader_name || name : name));
   const [groupName, setGroupName] = useState(published?.name || (editing ? application?.group_name ?? "" : ""));
   const [mobile, setMobile] = useState(displayPhone(editing ? application?.phone || phone || "" : phone || ""));
-  const [city, setCity] = useState(published?.city || (editing ? application?.city ?? "" : ""));
-  const [stateName, setStateName] = useState(published?.state || (editing ? application?.state ?? "" : ""));
-  const [country, setCountry] = useState(published?.country || (editing ? application?.country ?? "" : ""));
+  const [city, setCity] = useState(published?.city || (editing ? application?.city ?? "" : initialCity));
+  const [stateName, setStateName] = useState(published?.state || (editing ? application?.state ?? "" : initialState));
+  const [country, setCountry] = useState(published?.country || (editing ? application?.country ?? "" : initialCountry));
   const [locationType, setLocationType] = useState((published?.location_type || (editing ? application?.location_type : "")) || "public_venue");
   const [meetingLocation, setMeetingLocation] = useState(published?.public_location || (editing ? application?.meeting_location ?? "" : ""));
   const [suggestions, setSuggestions] = useState<FoundPlace[]>([]);

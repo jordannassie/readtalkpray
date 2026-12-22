@@ -39,3 +39,12 @@ test("rejects open redirects", () => {
   assert.equal(safeAppReturnPath("/app/../admin"), null);
   assert.equal(safeAppReturnPath("/unknown"), null);
 });
+
+test("keeps city and state prefills for start-a-group", () => {
+  assert.equal(
+    safeAppReturnPath("/app/start?city=Austin&state=TX&country=United%20States"),
+    "/app/start?city=Austin&state=TX&country=United+States",
+  );
+  assert.equal(safeAppReturnPath("/app/start?city=<script>&state=TX"), "/app/start?state=TX");
+  assert.equal(safeAppReturnPath("/app/start?city=Austin&evil=1"), "/app/start?city=Austin");
+});

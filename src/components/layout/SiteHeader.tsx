@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 const LEFT = [
   { href: "/#how", label: "How It Works" },
+  { href: "/bible-study", label: "Bible Study" },
   { href: "/christianity", label: "Christianity" },
   { href: "/bible", label: "Bible" },
   { href: "/blog", label: "Blog" },
