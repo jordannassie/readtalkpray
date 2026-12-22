@@ -36,11 +36,13 @@ export function trackPageView(url: string) {
 export function trackHostFormSubmit(params: {
   city?: string;
   state?: string;
+  country?: string;
   group_type?: string;
 }) {
   gtag("event", "host_form_submit", {
     city: params.city || undefined,
     state: params.state || undefined,
+    country: params.country || undefined,
     group_type: params.group_type || undefined,
   });
 }
@@ -48,11 +50,13 @@ export function trackHostFormSubmit(params: {
 export function trackStartGroupClick(params: {
   city?: string;
   state?: string;
+  country?: string;
   source: string;
 }) {
   gtag("event", "start_group_click", {
     city: params.city || undefined,
     state: params.state || undefined,
+    country: params.country || undefined,
     source: params.source,
   });
 }

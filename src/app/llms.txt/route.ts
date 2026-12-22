@@ -24,7 +24,8 @@ The site has three public libraries: short, Bible-based answers to questions abo
 
 ## Key pages
 - [Home and group finder](${SITE}/): find a Bible group or start one
-- [Bible study cities (United States)](${SITE}/bible-study): start or join a Bible study group in your U.S. city
+- [Bible study cities (United States & world)](${SITE}/bible-study): start or join a Bible study group in your city
+- [Free Host Kit](${SITE}/bible-study/host-kit): printable 4-week Gospel of John host kit
 - [Start a group](${SITE}/app/start): apply to lead a Read Talk Pray group
 - [Why Read Talk Pray](${SITE}/why)
 - [Statement of faith](${SITE}/statement-of-faith)

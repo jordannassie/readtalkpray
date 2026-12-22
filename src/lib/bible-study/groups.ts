@@ -11,14 +11,22 @@ async function allPublicGroups(): Promise<PublicGroup[]> {
   return [...real, ...demo];
 }
 
-export async function groupsForCity(cityName: string, stateAbbr: string): Promise<PublicGroup[]> {
+export async function groupsForCity(cityName: string, stateOrCountry: string): Promise<PublicGroup[]> {
   const groups = await allPublicGroups();
   const city = normalize(cityName);
-  const state = normalize(stateAbbr);
+  const place = normalize(stateOrCountry);
   return groups.filter((group) => {
     if (normalize(group.city) !== city) return false;
+    if (!place) return true;
     const groupState = normalize(group.state);
-    return !groupState || groupState === state || groupState.startsWith(state);
+    const groupCountry = normalize(group.country);
+    return (
+      !groupState ||
+      groupState === place ||
+      groupState.startsWith(place) ||
+      groupCountry === place ||
+      groupCountry.startsWith(place)
+    );
   });
 }
 

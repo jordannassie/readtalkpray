@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { StartBibleStudyBanner } from "@/components/bible-study/StartBibleStudyBanner";
 import { GrowCta } from "@/components/christianity/GrowCta";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -200,6 +201,7 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
             </li>
           ))}
         </ul>
+        <StartBibleStudyBanner source="christianity_article" />
         <GrowCta />
       </main>
       <SiteFooter />

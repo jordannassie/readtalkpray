@@ -9,17 +9,18 @@ type Props = {
   source: string;
   city?: string;
   state?: string;
+  country?: string;
   className?: string;
   children: ReactNode;
 };
 
 /** Primary “Start a Group” CTA with GA4 conversion event. */
-export function StartGroupLink({ href, source, city, state, className, children }: Props) {
+export function StartGroupLink({ href, source, city, state, country, className, children }: Props) {
   return (
     <Link
       href={href}
       className={className}
-      onClick={() => trackStartGroupClick({ city, state, source })}
+      onClick={() => trackStartGroupClick({ city, state, country, source })}
     >
       {children}
     </Link>

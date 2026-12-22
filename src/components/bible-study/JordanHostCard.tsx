@@ -3,17 +3,28 @@ import { StartGroupLink } from "@/components/analytics/StartGroupLink";
 import { HostInterestForm } from "@/components/bible-study/HostInterestForm";
 import { JORDAN_PHOTO } from "@/lib/bible-study/types";
 import { startGroupHref } from "@/lib/bible-study/cities";
+import { worldStartGroupHref } from "@/lib/bible-study/world-cities";
 
 type Props = {
   cityName?: string;
   stateAbbr?: string;
   stateName?: string;
+  countryName?: string;
   startHref?: string;
 };
 
-export function JordanHostCard({ cityName, stateAbbr, stateName, startHref }: Props) {
-  const place = cityName && stateAbbr ? `${cityName}, ${stateAbbr}` : stateName || "your city";
-  const href = startHref ?? startGroupHref(cityName && stateAbbr ? { name: cityName, stateAbbr } : null);
+export function JordanHostCard({ cityName, stateAbbr, stateName, countryName, startHref }: Props) {
+  const place =
+    cityName && countryName
+      ? `${cityName}, ${countryName}`
+      : cityName && stateAbbr
+        ? `${cityName}, ${stateAbbr}`
+        : countryName || stateName || "your city";
+  const href =
+    startHref ??
+    (cityName && countryName
+      ? worldStartGroupHref({ name: cityName, countryName })
+      : startGroupHref(cityName && stateAbbr ? { name: cityName, stateAbbr } : null));
 
   return (
     <section className="overflow-hidden rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff]">
@@ -49,9 +60,16 @@ export function JordanHostCard({ cityName, stateAbbr, stateName, startHref }: Pr
               source="jordan_host_card"
               city={cityName}
               state={stateAbbr || stateName}
+              country={countryName}
               className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white"
             >
-              {cityName ? `Start a Group in ${cityName}` : stateName ? `Start a Group in ${stateName}` : "Start a Group"}
+              {cityName
+                ? `Start a Group in ${cityName}`
+                : countryName
+                  ? `Start a Group in ${countryName}`
+                  : stateName
+                    ? `Start a Group in ${stateName}`
+                    : "Start a Group"}
             </StartGroupLink>
             <Link
               href="/why"
@@ -67,7 +85,12 @@ export function JordanHostCard({ cityName, stateAbbr, stateName, startHref }: Pr
             Prefer a personal reply first? Send a short note and Jordan will help you get started.
           </p>
           <div className="mt-5">
-            <HostInterestForm city={cityName ?? ""} state={stateAbbr || stateName || ""} />
+            <HostInterestForm
+              city={cityName ?? ""}
+              state={stateAbbr || stateName || ""}
+              country={countryName ?? ""}
+              regionLabel={countryName && !stateAbbr ? "Country" : "State"}
+            />
           </div>
         </div>
       </div>

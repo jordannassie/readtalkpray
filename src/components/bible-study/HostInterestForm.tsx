@@ -10,12 +10,21 @@ const fieldClass =
 type Props = {
   city?: string;
   state?: string;
+  country?: string;
+  regionLabel?: string;
   formId?: string;
 };
 
-export function HostInterestForm({ city = "", state = "", formId = "bible-study-host" }: Props) {
+export function HostInterestForm({
+  city = "",
+  state = "",
+  country = "",
+  regionLabel = "State",
+  formId = "bible-study-host",
+}: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [error, setError] = useState("");
+  const regionDefault = state || country;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +46,7 @@ export function HostInterestForm({ city = "", state = "", formId = "bible-study-
       trackHostFormSubmit({
         city: String(data.get("city") || city || ""),
         state: String(data.get("state") || state || ""),
+        country: String(data.get("country") || country || ""),
         group_type: String(data.get("groupType") || ""),
       });
       setStatus("ok");
@@ -69,6 +79,7 @@ export function HostInterestForm({ city = "", state = "", formId = "bible-study-
     <form name={formId} onSubmit={onSubmit} className="space-y-3" noValidate>
       <input type="hidden" name="form-name" value={formId} />
       <input type="hidden" name="subject" value="New Bible study host interest from %{formName}" />
+      <input type="hidden" name="country" value={country || "United States"} />
       <p className="hidden" aria-hidden>
         <label>
           Don’t fill this out if you&apos;re human
@@ -95,8 +106,8 @@ export function HostInterestForm({ city = "", state = "", formId = "bible-study-
           <input name="city" required defaultValue={city} className={fieldClass} placeholder="City" />
         </label>
         <label className="block text-sm font-medium text-[#142033]">
-          State
-          <input name="state" required defaultValue={state} className={fieldClass} placeholder="State" />
+          {regionLabel}
+          <input name="state" required defaultValue={regionDefault} className={fieldClass} placeholder={regionLabel} />
         </label>
       </div>
       <label className="block text-sm font-medium text-[#142033]">
