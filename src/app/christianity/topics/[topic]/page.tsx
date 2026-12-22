@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { GrowCta } from "@/components/christianity/GrowCta";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { LanguageSwitcher } from "@/components/christianity/LanguageSwitcher";
 import { publicMetadata } from "@/lib/groups/seo";
 import { articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
+import { withHreflang } from "@/lib/seo/hreflang";
 import { breadcrumbJsonLd, collectionPageJsonLd, jsonLdGraph, jsonLdScript } from "@/lib/seo/jsonld";
 import { OG_SIZE, ogImageUrl } from "@/lib/seo/og";
 import { TOPIC_HUBS, getTopicHub, topicPath, type TopicHub } from "@/lib/seo/topics";
@@ -25,13 +27,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { topic } = await params;
   const hub = getTopicHub(topic);
   if (!hub) return {};
-  const base = publicMetadata({ title: `${hub.name} Questions`, description: hub.description, path: topicPath(hub.slug) });
+  const path = topicPath(hub.slug);
+  const base = publicMetadata({ title: `${hub.name} Questions`, description: hub.description, path });
   const image = ogImageUrl(heading(hub), hub.name);
-  return {
-    ...base,
-    openGraph: { ...base.openGraph, images: [{ url: image, ...OG_SIZE, alt: heading(hub) }] },
-    twitter: { ...base.twitter, images: [image] },
-  };
+  return withHreflang(
+    {
+      ...base,
+      openGraph: { ...base.openGraph, images: [{ url: image, ...OG_SIZE, alt: heading(hub) }] },
+      twitter: { ...base.twitter, images: [image] },
+    },
+    { en: path, es: topicPath(hub.slug, "es") },
+  );
 }
 
 export default async function TopicHubPage({ params }: PageProps) {
@@ -59,13 +65,16 @@ export default async function TopicHubPage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }} />
       <SiteHeader activeHref="/christianity" />
       <main className="mx-auto max-w-3xl px-5 py-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-[#52627a]">
-          <Link href="/" className="hover:text-[#1976F3]">Home</Link>
-          <span className="mx-2">/</span>
-          <Link href="/christianity" className="hover:text-[#1976F3]">Christianity</Link>
-          <span className="mx-2">/</span>
-          <span aria-current="page">{hub.name}</span>
-        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="text-sm text-[#52627a]">
+            <Link href="/" className="hover:text-[#1976F3]">Home</Link>
+            <span className="mx-2">/</span>
+            <Link href="/christianity" className="hover:text-[#1976F3]">Christianity</Link>
+            <span className="mx-2">/</span>
+            <span aria-current="page">{hub.name}</span>
+          </nav>
+          <LanguageSwitcher current="en" enHref={path} esHref={topicPath(hub.slug, "es")} />
+        </div>
         <h1 className="mt-5 text-4xl font-semibold tracking-tight">{heading(hub)}</h1>
         <p className="mt-4 text-lg leading-relaxed text-[#334155]">{hub.description}</p>
         {articles.length ? (

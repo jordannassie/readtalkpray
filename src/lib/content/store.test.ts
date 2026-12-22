@@ -56,9 +56,16 @@ test("seed content is served without Supabase", async () => {
   for (const article of getSeedArticles()) assert.ok(pillars.has(article.topicSlug ?? ""), article.slug);
 });
 
-test("paths follow the content type", () => {
+test("paths follow the content type and locale", () => {
   assert.equal(articlePath({ slug: "a", contentType: "blog" }), "/blog/a");
+  assert.equal(articlePath({ slug: "a", contentType: "christianity" }), "/christianity/a");
+  assert.equal(articlePath({ slug: "a", contentType: "christianity", locale: "es" }), "/es/christianity/a");
   assert.ok(articleRevalidatePaths({ slug: "a", contentType: "christianity", topicSlug: "prayer" }).includes("/christianity/topics/prayer"));
+  assert.ok(
+    articleRevalidatePaths({ slug: "a", contentType: "christianity", topicSlug: "prayer", locale: "es" }).includes(
+      "/es/christianity/topics/prayer",
+    ),
+  );
 });
 
 test("content.sql seeds every pillar and editorial post 11-22", () => {

@@ -1,18 +1,38 @@
+import { DEFAULT_LOCALE } from "./supabase";
 import type { ContentType } from "./types";
 
-export function articlePath(article: { slug: string; contentType: ContentType }) {
-  return article.contentType === "blog" ? `/blog/${article.slug}` : `/christianity/${article.slug}`;
+const localePrefix = (locale?: string | null) => (locale && locale !== DEFAULT_LOCALE ? `/${locale}` : "");
+
+export function articlePath(article: { slug: string; contentType: ContentType; locale?: string | null }) {
+  if (article.contentType === "blog") return `/blog/${article.slug}`;
+  return `${localePrefix(article.locale)}/christianity/${article.slug}`;
 }
 
-export function topicPath(topicSlug: string) {
-  return `/christianity/topics/${topicSlug}`;
+export function topicPath(topicSlug: string, locale?: string | null) {
+  return `${localePrefix(locale)}/christianity/topics/${topicSlug}`;
+}
+
+export function christianityHubPath(locale?: string | null) {
+  return `${localePrefix(locale)}/christianity`;
 }
 
 /** Every cached page that lists or renders an article. */
-export function articleRevalidatePaths(article: { slug: string; contentType: ContentType; topicSlug?: string | null }) {
+export function articleRevalidatePaths(article: {
+  slug: string;
+  contentType: ContentType;
+  topicSlug?: string | null;
+  locale?: string | null;
+}) {
+  const locale = article.locale ?? DEFAULT_LOCALE;
   const paths = [articlePath(article), "/sitemap.xml", "/llms.txt", "/llms-full.txt"];
   if (article.contentType === "blog") paths.push("/blog", "/feed.xml");
-  else paths.push("/christianity");
-  if (article.topicSlug) paths.push(topicPath(article.topicSlug));
+  else {
+    paths.push(christianityHubPath(locale));
+    if (locale !== DEFAULT_LOCALE) paths.push("/christianity");
+  }
+  if (article.topicSlug) {
+    paths.push(topicPath(article.topicSlug, locale));
+    if (locale !== DEFAULT_LOCALE) paths.push(topicPath(article.topicSlug));
+  }
   return paths;
 }

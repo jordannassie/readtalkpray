@@ -151,7 +151,26 @@ async function checkSite(base) {
     const response = await fetch(`${origin}${pathname}`, { redirect: "follow" });
     return { status: response.status, text: await response.text(), type: response.headers.get("content-type") ?? "" };
   };
-  for (const pathname of ["/blog", "/feed.xml", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt", "/christianity", "/christianity/who-is-jesus", "/christianity/topics/jesus-christ", "/christianity/topics/god-holy-spirit", "/bible", "/bible/john", "/bible/john/1"]) {
+  for (const pathname of [
+    "/blog",
+    "/feed.xml",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/christianity",
+    "/christianity/who-is-jesus",
+    "/christianity/topics/jesus-christ",
+    "/christianity/topics/god-holy-spirit",
+    "/es/christianity",
+    "/es/christianity/who-is-jesus",
+    "/es/christianity/topics/jesus-christ",
+    "/bible",
+    "/bible/john",
+    "/bible/john/1",
+    "/bible/verses",
+    "/bible/verses/anxiety",
+  ]) {
     const { status } = await get(pathname);
     if (status !== 200) fail(`${pathname} returned ${status}`);
     else ok();
@@ -164,6 +183,14 @@ async function checkSite(base) {
   if (!/"@type":"FAQPage"/.test(article.text) || !/"@type":"QAPage"/.test(article.text)) fail("/christianity/who-is-jesus is missing FAQPage or QAPage JSON-LD");
   else ok();
   if (/\/app\/bible\//.test(article.text)) fail("/christianity/who-is-jesus still links to the noindex /app/bible reader");
+  else ok();
+  const verses = await get("/bible/verses/anxiety");
+  if (!/"@type":"CollectionPage"/.test(verses.text) || !/"@type":"FAQPage"/.test(verses.text) || !/"@type":"BreadcrumbList"/.test(verses.text))
+    fail("/bible/verses/anxiety is missing CollectionPage, FAQPage, or BreadcrumbList JSON-LD");
+  else ok();
+  const esHub = await get("/es/christianity");
+  if (!/hreflang="es"/i.test(esHub.text) && !/hreflang='es'/i.test(esHub.text))
+    warn("/es/christianity missing hreflang=es (check alternates.languages in metadata)");
   else ok();
   const shareImage = await get("/og?title=Read%20Talk%20Pray");
   if (shareImage.status !== 200 || !shareImage.type.startsWith("image/")) fail(`/og returned ${shareImage.status} ${shareImage.type}`);
@@ -179,6 +206,10 @@ async function checkSite(base) {
   if (!/User-Agent:\s*GPTBot/i.test(robots)) warn("robots.txt does not name GPTBot");
   else ok();
   const sitemap = (await get("/sitemap.xml")).text;
+  for (const path of ["/bible/verses", "/bible/verses/anxiety", "/es/christianity", "/es/christianity/who-is-jesus"]) {
+    if (!sitemap.includes(path)) fail(`sitemap.xml is missing ${path}`);
+    else ok();
+  }
   const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
   for (const file of files) {
     const slug = file.replace(/\.mdx?$/, "");

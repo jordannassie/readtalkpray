@@ -1,6 +1,7 @@
 import { getAllPosts } from "../blog/posts";
 import type { BlogPost } from "../blog/types";
 import { ARTICLES, FEATURED, type ChristianityArticle } from "../christianity/articles";
+import { ES_ARTICLES, ES_FEATURED } from "../christianity/es-articles";
 import { DEFAULT_AUTHOR } from "../christianity/types";
 import { DEFAULT_LOCALE, getPublishedArticleFromDb, listPublishedArticlesFromDb, listTopicsFromDb } from "./supabase";
 import { TOPIC_PILLARS, ctaForTopic, topicSlugForBlogCategory, type TopicPillar } from "./topics";
@@ -14,7 +15,11 @@ export type ArticleQuery = {
   contentType?: ContentType | "all";
 };
 
-export function fromChristianitySeed(article: ChristianityArticle): ContentArticle {
+export function fromChristianitySeed(article: ChristianityArticle, locale = DEFAULT_LOCALE): ContentArticle {
+  const featuredImage =
+    locale === "es"
+      ? ES_FEATURED.find((card) => card.slug === article.slug)?.image
+      : FEATURED.find((card) => card.slug === article.slug)?.image;
   return {
     slug: article.slug,
     title: article.title,
@@ -30,10 +35,10 @@ export function fromChristianitySeed(article: ChristianityArticle): ContentArtic
     faq: article.faq,
     cta: article.cta ?? null,
     author: article.author ?? DEFAULT_AUTHOR,
-    imageUrl: article.image ?? FEATURED.find((card) => card.slug === article.slug)?.image ?? null,
+    imageUrl: article.image ?? featuredImage ?? null,
     publishedAt: article.publishedAt ?? null,
     updatedAt: article.updatedAt ?? null,
-    locale: DEFAULT_LOCALE,
+    locale,
     source: "seed",
   };
 }
@@ -98,8 +103,9 @@ export function mergeArticles(seed: ContentArticle[], rows: ContentArticleRow[])
 }
 
 export function getSeedArticles(locale = DEFAULT_LOCALE): ContentArticle[] {
+  if (locale === "es") return ES_ARTICLES.map((article) => fromChristianitySeed(article, "es"));
   if (locale !== DEFAULT_LOCALE) return [];
-  return [...ARTICLES.map(fromChristianitySeed), ...getAllPosts().map(fromBlogPost)];
+  return [...ARTICLES.map((article) => fromChristianitySeed(article)), ...getAllPosts().map(fromBlogPost)];
 }
 
 export async function getPublishedArticles(query: ArticleQuery = {}): Promise<ContentArticle[]> {

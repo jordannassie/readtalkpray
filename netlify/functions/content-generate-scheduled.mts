@@ -17,6 +17,7 @@ export default async (_request: Request, context: Context) => {
   console.log(`content-generate: ${response.status} ${await response.text()}`);
 };
 
+// 4× daily, 7 days/week — 12:00, 17:00, 22:00, 03:00 UTC ≈ 6 AM, 11 AM, 4 PM, 9 PM CST.
 export const config: Config = {
-  schedule: "0 14 * * 1-5",
+  schedule: "0 12,17,22,3 * * *",
 };

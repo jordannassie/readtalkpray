@@ -55,19 +55,24 @@ export async function generateContent(options: GenerateOptions): Promise<Generat
   const client = getContentServiceClient();
   if (configError || !client) return { ok: false, code: "not_configured", error: configError ?? "Supabase is not configured." };
 
-  const locale = options.locale ?? DEFAULT_LOCALE;
+  // Scheduled runs omit locale so the next due row wins, whatever language it is queued for.
+  const filterLocale = options.locale;
   const deadline = Date.now() + (options.budgetMs ?? 10 * 60_000);
-  const seed = getSeedArticles(locale);
-
-  const existing = await loadExisting(client, locale);
-  if ("code" in existing) return existing;
 
   const claim = options.calendarId || options.slug
-    ? await claimSpecific(client, options, locale, seed, existing.rows)
-    : await claimNext(client, locale, seed, existing.rows);
+    ? await claimSpecific(client, options, filterLocale ?? DEFAULT_LOCALE)
+    : await claimNext(client, filterLocale);
   if ("code" in claim) return claim;
 
   const { item } = claim;
+  const locale = item.locale || filterLocale || DEFAULT_LOCALE;
+  const seed = getSeedArticles(locale);
+  const existing = await loadExisting(client, locale);
+  if ("code" in existing) {
+    await setCalendarStatus(client, item.id, "queued");
+    return existing;
+  }
+
   try {
     return await runItem(client, item, { locale, deadline, seed, rows: existing.rows, revalidate: options.revalidate });
   } catch (error) {
@@ -104,8 +109,6 @@ async function claimSpecific(
   client: SupabaseClient,
   options: GenerateOptions,
   locale: string,
-  seed: ContentArticle[],
-  rows: ExistingArticle[],
 ): Promise<{ item: ContentCalendarRow } | Failure> {
   let query = client.from("rtp_content_calendar").select("*");
   query = options.calendarId ? query.eq("id", options.calendarId) : query.eq("slug", options.slug as string).eq("locale", locale);
@@ -113,7 +116,10 @@ async function claimSpecific(
   if (error) return { ok: false, code: "database", error: error.message };
   const item = data as ContentCalendarRow | null;
   if (!item) return { ok: false, code: "not_found", error: "That item is not on the content calendar." };
-  if (isLive(item.slug, seed, rows)) {
+  const seed = getSeedArticles(item.locale || locale);
+  const existing = await loadExisting(client, item.locale || locale);
+  if ("code" in existing) return existing;
+  if (isLive(item.slug, seed, existing.rows)) {
     return { ok: false, code: "conflict", slug: item.slug, error: `"${item.slug}" is already published.` };
   }
   const running = item.status === "generating" && Date.now() - Date.parse(item.updated_at) < STALE_CLAIM_MS;
@@ -122,13 +128,8 @@ async function claimSpecific(
   return { item: claimed };
 }
 
-async function claimNext(
-  client: SupabaseClient,
-  locale: string,
-  seed: ContentArticle[],
-  rows: ExistingArticle[],
-): Promise<{ item: ContentCalendarRow } | Failure> {
-  // A crashed or timed-out run leaves its item in "generating".
+async function claimNext(client: SupabaseClient, locale?: string): Promise<{ item: ContentCalendarRow } | Failure> {
+  // A crashed or timed-out run leaves its item in "generating". Optimistic claim below prevents double-picks.
   await client
     .from("rtp_content_calendar")
     .update({ status: "queued", updated_at: new Date().toISOString() })
@@ -137,25 +138,32 @@ async function claimNext(
 
   const today = new Date().toISOString().slice(0, 10);
   for (let pass = 0; pass < 25; pass += 1) {
-    const { data, error } = await client
+    let query = client
       .from("rtp_content_calendar")
       .select("*")
       .eq("status", "queued")
-      .eq("locale", locale)
       .or(`scheduled_for.is.null,scheduled_for.lte.${today}`)
       .order("priority", { ascending: true })
       .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+      .limit(1);
+    if (locale) query = query.eq("locale", locale);
+    const { data, error } = await query.maybeSingle();
     if (error) return { ok: false, code: "database", error: error.message };
     if (!data) break;
     const item = await claimRow(client, data as ContentCalendarRow);
     if (!item) continue;
-    if (isLive(item.slug, seed, rows)) {
+    const itemLocale = item.locale || DEFAULT_LOCALE;
+    const seed = getSeedArticles(itemLocale);
+    const existing = await loadExisting(client, itemLocale);
+    if ("code" in existing) {
+      await setCalendarStatus(client, item.id, "queued");
+      return existing;
+    }
+    if (isLive(item.slug, seed, existing.rows)) {
       await setCalendarStatus(client, item.id, "skipped");
       continue;
     }
-    if (rows.some((row) => row.slug === item.slug && row.status === "pending")) {
+    if (existing.rows.some((row) => row.slug === item.slug && row.status === "pending")) {
       await setCalendarStatus(client, item.id, "pending");
       continue;
     }
@@ -188,8 +196,8 @@ async function runItem(
   };
 
   const messages: ChatMessage[] = [
-    { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: userPrompt(item, seed) },
+    { role: "system", content: systemPrompt(locale) },
+    { role: "user", content: userPrompt(item, seed, locale) },
   ];
 
   let attempts = 0;
@@ -304,7 +312,7 @@ async function saveArticle(
 }
 
 async function saveLinks(client: SupabaseClient, draft: DraftContent, topicSlug: string | null, seed: ContentArticle[], locale: string) {
-  const internal = [...draft.bodyMarkdown.matchAll(/\]\(\/(?:christianity|blog)\/([a-z0-9-]+)/g)].map((match) => match[1]);
+  const internal = [...draft.bodyMarkdown.matchAll(/\]\(\/(?:es\/)?(?:christianity|blog)\/([a-z0-9-]+)/g)].map((match) => match[1]);
   const related = seed.filter((article) => topicSlug && article.topicSlug === topicSlug).slice(0, 3).map((article) => article.slug);
   const links = [
     ...[...new Set(internal)].map((to) => ({ from_slug: draft.slug, to_slug: to, link_type: "internal", locale })),
@@ -314,21 +322,32 @@ async function saveLinks(client: SupabaseClient, draft: DraftContent, topicSlug:
   await client.from("rtp_content_links").upsert(links, { onConflict: "from_slug,to_slug,link_type,locale", ignoreDuplicates: true });
 }
 
-const SYSTEM_PROMPT = `You write for Read Talk Pray (readtalkpray.com), a network of simple, locally led Bible groups where people read the Bible, talk about it, and pray together.
+function systemPrompt(locale: string) {
+  const language =
+    locale === "es"
+      ? `Language: write the entire article in natural, accurate Spanish (es). Titles, summaries, sections, FAQ, and keywords must be Spanish. Do not mix in English except for proper names (Jesús, Biblia) and Bible book references in the references array (keep English book names like "John 3:16").`
+      : `Language: write the entire article in clear English.`;
+  return `You write for Read Talk Pray (readtalkpray.com), a network of simple, locally led Bible groups where people read the Bible, talk about it, and pray together.
 
+${language}
 Voice: warm, simple, and hopeful, like a friend who loves Jesus and the Bible. Plain words. Short paragraphs of 1 to 3 sentences. Explain any church word. Encourage action: read, talk, pray, join, start.
 Theology: biblical and non-denominational. Only the Bible. Keep to historic Christian essentials. Do not argue denominational disputes, name pastors or authors, or discuss church politics. Read passages in context.
-Scripture: only the KJV or WEB, which are public domain. Prefer paraphrasing and pointing to the passage ("see Acts 2:42"). Quote only when you are certain of the exact words, and cite as (Book 1:2, WEB) or (Book 1:2, KJV). Never quote NIV, ESV, NLT, or any other translation.
+Scripture: only the KJV or WEB, which are public domain. Prefer paraphrasing and pointing to the passage ("see Acts 2:42" / "ver Hechos 2:42"). Quote only when you are certain of the exact words, and cite as (Book 1:2, WEB) or (Book 1:2, KJV). Never quote NIV, ESV, NLT, or any other translation. For Spanish articles, paraphrase in Spanish and point to the passage rather than pasting long English quotes.
 Honesty: never invent statistics, stories, testimonies, quotations, or historical claims. Never name a specific group, church, venue, leader, meeting day, or meeting time.
 Care: for anxiety, depression, abuse, or crisis, encourage talking with trusted people and qualified help.
 Never leave placeholders such as TODO or TBD.`;
+}
 
-function userPrompt(item: ContentCalendarRow, seed: ContentArticle[]) {
+function userPrompt(item: ContentCalendarRow, seed: ContentArticle[], locale: string) {
   const topic = item.topic_slug ? getTopicPillar(item.topic_slug) : null;
+  const localeNote = locale === "es" ? "Write every field in Spanish." : "";
+  const hubPrefix = locale === "es" ? "/es/christianity" : "/christianity";
   const shared = [
     `Title: ${item.title}`,
     `Primary search keyword: ${item.primary_keyword ?? item.title}`,
     topic ? `Topic: ${topic.name}` : "",
+    `Locale: ${locale}`,
+    localeNote,
     item.notes ? `Editor notes: ${item.notes}` : "",
     "",
     "- answer_summary: 40 to 60 words (count them) that answer the search directly, answer first. Plain text.",
@@ -347,7 +366,7 @@ function userPrompt(item: ContentCalendarRow, seed: ContentArticle[]) {
   }
   const linkable = seed
     .filter((article) => article.contentType === "christianity")
-    .map((article) => `/christianity/${article.slug}`)
+    .map((article) => `${hubPrefix}/${article.slug}`)
     .join(", ");
   return [
     "Write a how-to blog guide.",
@@ -356,7 +375,7 @@ function userPrompt(item: ContentCalendarRow, seed: ContentArticle[]) {
     "- sections: 6 or 7 sections, each with a heading and a markdown body of 200 to 250 words. Use ### subsections, numbered steps, lists, and examples. The whole guide must be 1,300 to 1,600 words. Do not use # or ## headings inside a body.",
     "- conclusion: 1 or 2 short paragraphs with no links.",
     "Put the primary keyword in the first section. Do not write the FAQ or the conclusion inside sections.",
-    `In one or two section bodies, link naturally to related answers using markdown, choosing only from: ${linkable}`,
+    `In one or two section bodies, link naturally to related answers using markdown, choosing only from: ${linkable || "(none yet — skip links)"}`,
   ].join("\n");
 }
 
@@ -455,6 +474,11 @@ function toDraft(item: ContentCalendarRow, raw: string, seed: ContentArticle[]) 
   const related =
     christianity.find((article) => article.topicSlug === item.topic_slug) ??
     christianity.find((article) => article.slug === "who-is-jesus");
+  const hub = item.locale === "es" ? "/es/christianity" : "/christianity";
+  const closing =
+    item.locale === "es"
+      ? "Lee la Biblia. Habla de ella. Ora juntos. [Busca un grupo bíblico](/#groups) cerca de ti, o [inicia uno](/app/start) con unos amigos."
+      : "Read the Bible. Talk about it. Pray together. [Find a Bible group](/#groups) near you, or [start one](/app/start) with a few friends.";
   const bodyMarkdown = [
     `**${answerSummary}**`,
     intro,
@@ -463,8 +487,7 @@ function toDraft(item: ContentCalendarRow, raw: string, seed: ContentArticle[]) 
     ...faq.map((entry) => `### ${entry.question}\n\n${entry.answer}`),
     "## Conclusion",
     str(data.conclusion),
-    "Read the Bible. Talk about it. Pray together. [Find a Bible group](/#groups) near you, or [start one](/app/start) with a few friends." +
-      (related ? ` Keep exploring: [${related.title}](/christianity/${related.slug}).` : ""),
+    closing + (related ? ` ${item.locale === "es" ? "Sigue explorando" : "Keep exploring"}: [${related.title}](${hub}/${related.slug}).` : ""),
   ]
     .filter(Boolean)
     .join("\n\n");
