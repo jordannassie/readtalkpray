@@ -3,8 +3,9 @@
 import dynamic from "next/dynamic";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Calendar, Check, ChevronLeft, Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { Calendar, Check, ChevronLeft, Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { StartGroupLink } from "@/components/analytics/StartGroupLink";
+import { DontSeeGroupCard } from "@/components/home/DontSeeGroupCard";
 import { GroupMembersDisplay } from "@/components/groups/GroupMembersDisplay";
 import { JoinGroupForm } from "@/components/groups/JoinGroupForm";
 import { LeaderFaces } from "@/components/groups/LeaderFaces";
@@ -375,16 +376,7 @@ export function GroupFinder({ groups }: { groups: PublicGroup[] }) {
           </p>
         </section>
 
-        <section className="mt-5 rounded-[28px] bg-white px-5 py-6 shadow-sm sm:flex sm:items-center sm:justify-between sm:px-8">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Don’t see a group near you?</h2>
-            <p className="mt-2 max-w-xl text-base text-[#52627a]">Start one. All you need is a Bible and a few people. Meet any day, any time, anywhere, for about one hour.</p>
-          </div>
-          <StartGroupLink href="/app/start" source="homepage_finder" className="mt-4 inline-flex h-12 min-h-11 items-center justify-center gap-2 rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white sm:mt-0">
-            Start a Group
-            <ArrowRight size={16} aria-hidden />
-          </StartGroupLink>
-        </section>
+        <DontSeeGroupCard />
       </div>
 
       {mounted && sheetOpen && selected
