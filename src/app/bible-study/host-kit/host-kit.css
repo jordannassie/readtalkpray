@@ -13,14 +13,38 @@
 
 @media print {
   @page {
-    margin: 0.6in;
+    margin: 0.55in;
     size: letter;
   }
 
+  /*
+    Safari + Chrome print clip: flex/grid ancestors, min-height:100vh, and any
+    overflow clipping on html/body/main will truncate multi-page content so only
+    the first ~2 weeks survive in Save-as-PDF. Force normal block flow + visible
+    overflow for the full document height.
+  */
   html,
   body {
     background: #fff !important;
     color: #000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+  }
+
+  .host-kit,
+  .host-kit-sheet,
+  .host-kit-weeks {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
   }
 
   .host-kit {
@@ -32,6 +56,15 @@
     max-width: none !important;
     padding: 0 !important;
     margin: 0 !important;
+  }
+
+  /* Nested flex/grid inside the kit also clip across page boundaries in WebKit. */
+  .host-kit-cover,
+  .host-kit-jordan,
+  .host-kit-jordan > *,
+  .host-kit-week-head,
+  .host-kit-checklist-item {
+    display: block !important;
   }
 
   .host-kit a {
@@ -47,11 +80,31 @@
 
   .host-kit-cover {
     page-break-after: avoid;
-    margin-top: 0.4in;
-    margin-bottom: 0.35in;
+    break-after: avoid;
+    margin-top: 0.25in;
+    margin-bottom: 0.25in;
   }
 
   .host-kit-jordan {
     page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Never avoid breaks on the outer list of all 4 weeks — only on each card. */
+  .host-kit-weeks {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+
+  .host-kit-week,
+  .host-kit-invite,
+  .host-kit-checklist-item {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .host-kit-week + .host-kit-week,
+  .host-kit-invite + .host-kit-invite {
+    margin-top: 0.35in;
   }
 }

@@ -92,13 +92,13 @@ export default function HostKitPage() {
   const startHref = startGroupHref();
 
   return (
-    <div className="host-kit min-h-screen bg-white text-black">
+    <div className="host-kit min-h-screen bg-white text-black print:min-h-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }} />
       <div className="print:hidden">
         <SiteHeader activeHref="/bible-study" />
       </div>
 
-      <main className="host-kit-sheet mx-auto max-w-[820px] px-5 py-10 sm:px-8 sm:py-14">
+      <main className="host-kit-sheet mx-auto max-w-[820px] px-5 py-10 sm:px-8 sm:py-14 print:max-w-none print:overflow-visible">
         <div className="print:hidden">
           <Breadcrumbs
             crumbs={[
@@ -109,7 +109,7 @@ export default function HostKitPage() {
         </div>
 
         {/* Cover — matches the white-cover Read Talk Pray PDF guide */}
-        <header className="host-kit-cover mt-8 flex flex-col items-center text-center print:mt-0">
+        <header className="host-kit-cover mt-8 flex flex-col items-center text-center print:mt-0 print:block">
           <picture>
             <source srcSet={BLACK_LOGO} type="image/webp" />
             <img
@@ -117,17 +117,17 @@ export default function HostKitPage() {
               alt="Read Talk Pray"
               width={1254}
               height={1254}
-              className="host-kit-logo h-auto w-[180px] object-contain sm:w-[220px] print:w-[200px]"
+              className="host-kit-logo mx-auto h-auto w-[180px] object-contain sm:w-[220px] print:w-[160px]"
             />
           </picture>
-          <p className="mt-8 text-[11px] font-semibold tracking-[0.22em] text-black">FREE HOST KIT</p>
-          <h1 className="mt-3 max-w-xl text-3xl font-black tracking-tight text-black sm:text-4xl print:text-[28px]">
+          <p className="mt-8 text-[11px] font-semibold tracking-[0.22em] text-black print:mt-5">FREE HOST KIT</p>
+          <h1 className="mt-3 max-w-xl text-3xl font-black tracking-tight text-black sm:text-4xl print:mx-auto print:text-[26px]">
             How to Start Your First Bible Group
           </h1>
-          <p className="mt-4 max-w-lg text-base leading-7 text-[#222] sm:text-lg">
+          <p className="mt-4 max-w-lg text-base leading-7 text-[#222] sm:text-lg print:mx-auto print:text-[15px] print:leading-6">
             Everything you need for a simple, one-hour Read Talk Pray gathering—checklist, invite texts, and four weeks in the Gospel of John.
           </p>
-          <p className="mt-3 max-w-lg text-base leading-7 text-[#222]">
+          <p className="mt-3 max-w-lg text-base leading-7 text-[#222] print:mx-auto print:text-[15px] print:leading-6">
             No building. No paid staff. Just people and the Bible.
           </p>
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center print:hidden">
@@ -145,86 +145,87 @@ export default function HostKitPage() {
         </header>
 
         {/* Jordan welcome — warm personal note under the brand cover */}
-        <section className="host-kit-jordan mt-12 border border-black/10 bg-[#fafafa] p-5 sm:p-6 print:mt-10 print:border-black print:bg-white print:break-inside-avoid">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <section className="host-kit-jordan mt-12 border border-black/10 bg-[#fafafa] p-5 sm:p-6 print:mt-8 print:border-black print:bg-white">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center print:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={JORDAN_PHOTO}
               alt="Jordan Nassie, co-founder of Read Talk Pray"
               width={128}
               height={128}
-              className="h-28 w-28 shrink-0 rounded-none object-cover ring-1 ring-black/10 sm:h-32 sm:w-32 print:h-24 print:w-24"
+              className="h-28 w-28 shrink-0 rounded-none object-cover ring-1 ring-black/10 sm:h-32 sm:w-32 print:mb-3 print:h-20 print:w-20"
             />
             <div className="min-w-0 text-left">
               <p className="text-[11px] font-semibold tracking-[0.2em] text-black">A WELCOME FROM JORDAN</p>
               <p className="mt-1 text-lg font-semibold tracking-tight text-black">Jordan Nassie · Co-founder</p>
-              <p className="mt-3 text-base leading-7 text-[#222]">
+              <p className="mt-3 text-base leading-7 text-[#222] print:text-[15px] print:leading-6">
                 Hi, I&apos;m Jordan—I&apos;d love to help you start a Read Talk Pray Bible study group. I made this kit so night one feels simple and personal. Keep the rhythm: Read. Talk. Pray. I am cheering you on.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="mt-12 print:mt-10 print:break-inside-avoid">
-          <h2 className="border-b-2 border-black pb-2 text-2xl font-black tracking-tight text-black">First Night Host Checklist</h2>
-          <p className="mt-3 text-base leading-7 text-[#333]">Five steps. Zero seminary degree needed.</p>
+        {/* No break-inside:avoid on this whole section — it is taller than one page with invites nearby and clips later weeks in Safari/Chrome print. */}
+        <section className="mt-12 print:mt-8">
+          <h2 className="border-b-2 border-black pb-2 text-2xl font-black tracking-tight text-black print:text-xl">First Night Host Checklist</h2>
+          <p className="mt-3 text-base leading-7 text-[#333] print:text-[15px] print:leading-6">Five steps. Zero seminary degree needed.</p>
           <ol className="mt-6 space-y-0">
             {CHECKLIST.map((item, index) => (
-              <li key={item} className="flex gap-4 border-b border-black/15 py-4 print:border-black/40">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-black text-sm font-bold text-white">
+              <li key={item} className="host-kit-checklist-item flex gap-4 border-b border-black/15 py-4 print:border-black/40 print:py-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-black text-sm font-bold text-white print:mb-1 print:inline-flex">
                   {index + 1}
                 </span>
-                <span className="pt-0.5 text-base leading-7 text-[#222]">{item}</span>
+                <span className="pt-0.5 text-base leading-7 text-[#222] print:text-[15px] print:leading-6">{item}</span>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mt-12 print:mt-10">
-          <h2 className="border-b-2 border-black pb-2 text-2xl font-black tracking-tight text-black">Ready-to-send invite texts</h2>
-          <p className="mt-3 text-base leading-7 text-[#333]">Copy, personalize, and send. Keep it warm and low-pressure.</p>
-          <ul className="mt-6 space-y-5">
+        <section className="mt-12 print:mt-8">
+          <h2 className="border-b-2 border-black pb-2 text-2xl font-black tracking-tight text-black print:text-xl">Ready-to-send invite texts</h2>
+          <p className="mt-3 text-base leading-7 text-[#333] print:text-[15px] print:leading-6">Copy, personalize, and send. Keep it warm and low-pressure.</p>
+          <ul className="mt-6 space-y-5 print:space-y-0">
             {INVITES.map((invite) => (
-              <li key={invite.audience} className="border border-black/15 p-5 print:break-inside-avoid print:border-black">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <li key={invite.audience} className="host-kit-invite border border-black/15 p-5 print:border-black print:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 print:block">
                   <p className="text-[11px] font-semibold tracking-[0.18em] text-black">{invite.audience.toUpperCase()}</p>
                   <CopyInviteButton text={invite.text} />
                 </div>
-                <p className="mt-3 text-base leading-7 text-[#222]">{invite.text}</p>
+                <p className="mt-3 text-base leading-7 text-[#222] print:text-[15px] print:leading-6">{invite.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mt-12 print:mt-10">
-          <h2 className="border-b-2 border-black pb-2 text-2xl font-black tracking-tight text-black">4-Week Gospel of John session guides</h2>
-          <p className="mt-3 text-base leading-7 text-[#333]">Each week: Read the chapter. Talk through three questions. Pray.</p>
-          <div className="mt-6 space-y-6">
+        <section className="mt-12 print:mt-8">
+          <h2 className="border-b-2 border-black pb-2 text-2xl font-black tracking-tight text-black print:text-xl">4-Week Gospel of John session guides</h2>
+          <p className="mt-3 text-base leading-7 text-[#333] print:text-[15px] print:leading-6">Each week: Read the chapter. Talk through three questions. Pray.</p>
+          <div className="host-kit-weeks mt-6 space-y-6 print:space-y-0">
             {WEEKS.map((week) => (
-              <article key={week.week} className="border border-black/15 p-5 sm:p-6 print:break-inside-avoid print:border-black">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-black/20 pb-3">
-                  <h3 className="text-xl font-black tracking-tight text-black">
+              <article key={week.week} className="host-kit-week border border-black/15 p-5 sm:p-6 print:border-black print:p-4">
+                <div className="host-kit-week-head flex flex-wrap items-baseline justify-between gap-2 border-b border-black/20 pb-3 print:block">
+                  <h3 className="text-xl font-black tracking-tight text-black print:text-lg">
                     Week {week.week}: {week.title}
                   </h3>
-                  <Link href={week.href} className="text-sm font-semibold text-black underline underline-offset-2 print:no-underline">
+                  <Link href={week.href} className="text-sm font-semibold text-black underline underline-offset-2 print:mt-1 print:inline-block print:no-underline">
                     Read passage →
                   </Link>
                 </div>
-                <div className="mt-4 grid gap-1">
+                <div className="mt-4 print:mt-3">
                   <p className="text-[11px] font-semibold tracking-[0.18em] text-black">READ</p>
-                  <p className="text-base leading-7 text-[#222]">Open {week.title.split(" — ")[0]} together out loud.</p>
+                  <p className="text-base leading-7 text-[#222] print:text-[15px] print:leading-6">Open {week.title.split(" — ")[0]} together out loud.</p>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 print:mt-3">
                   <p className="text-[11px] font-semibold tracking-[0.18em] text-black">TALK</p>
-                  <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-base leading-7 text-[#222]">
+                  <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-base leading-7 text-[#222] print:text-[15px] print:leading-6">
                     {week.talk.map((question) => (
                       <li key={question}>{question}</li>
                     ))}
                   </ol>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 print:mt-3">
                   <p className="text-[11px] font-semibold tracking-[0.18em] text-black">PRAY</p>
-                  <p className="mt-1.5 text-base leading-7 text-[#222]">{week.pray}</p>
+                  <p className="mt-1.5 text-base leading-7 text-[#222] print:text-[15px] print:leading-6">{week.pray}</p>
                 </div>
               </article>
             ))}
