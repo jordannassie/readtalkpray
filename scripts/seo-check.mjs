@@ -180,6 +180,11 @@ async function checkSite(base) {
     "/bible-study/course/who-is-jesus-christ",
     "/help",
     "/help/anxiety",
+    "/bible/reading-plans",
+    "/bible/reading-plans/7-day-who-is-jesus",
+    "/bible/reading-plans/one-year-whole-bible",
+    "/openapi.json",
+    "/agent-search?q=jesus",
     "/bible-study/world/united-kingdom",
     "/bible-study/world/united-kingdom/london",
   ]) {
@@ -237,6 +242,12 @@ async function checkSite(base) {
     "/bible-study/course/who-is-jesus-christ",
     "/help",
     "/help/anxiety",
+    "/bible/reading-plans",
+    "/bible/reading-plans/7-day-who-is-jesus",
+    "/bible/reading-plans/30-day-gospels",
+    "/bible/reading-plans/30-day-peace-and-prayer",
+    "/bible/reading-plans/90-day-new-testament",
+    "/bible/reading-plans/one-year-whole-bible",
     "/bible-study/world/united-kingdom",
     "/bible-study/world/united-kingdom/london",
   ]) {
@@ -318,7 +329,29 @@ async function checkSite(base) {
   else ok();
   if (!/\/help/.test(llms)) fail("llms.txt is missing the Life Help hub");
   else ok();
+  if (!/bible\/reading-plans/.test(llms)) fail("llms.txt is missing Bible reading plans");
+  else ok();
+  if (!/openapi\.json/.test(llms)) fail("llms.txt is missing openapi.json");
+  else ok();
+  if (!/agent-search/.test(llms)) fail("llms.txt is missing agent-search");
+  else ok();
   if (/\]\([^)]*\/blog\)/.test(llms)) fail("llms.txt still links to the removed /blog hub");
+  else ok();
+  const readingPlan = await get("/bible/reading-plans/7-day-who-is-jesus");
+  const readingPlanHtml = readingPlan.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/"@type":"HowTo"/.test(readingPlanHtml) || !/"@type":"FAQPage"/.test(readingPlanHtml) || !/"@type":"BreadcrumbList"/.test(readingPlanHtml))
+    fail("/bible/reading-plans/7-day-who-is-jesus is missing HowTo, FAQPage, or BreadcrumbList JSON-LD");
+  else ok();
+  const openapi = await get("/openapi.json");
+  if (openapi.status !== 200 || !/"openapi"\s*:\s*"3\.1/.test(openapi.text)) fail("/openapi.json is missing or not OpenAPI 3.1");
+  else ok();
+  const agentSearch = await get("/agent-search?q=jesus&limit=5");
+  if (agentSearch.status !== 200 || !/"results"\s*:/.test(agentSearch.text)) fail("/agent-search did not return results JSON");
+  else ok();
+  if (!/User-Agent:\s*Google-Extended/i.test(robots)) warn("robots.txt does not name Google-Extended");
+  else ok();
+  if (!/Allow:\s*\/openapi\.json/i.test(robots) || !/Allow:\s*\/agent-search/i.test(robots))
+    fail("robots.txt should explicitly allow /openapi.json and /agent-search");
   else ok();
   const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
   for (const file of files) {

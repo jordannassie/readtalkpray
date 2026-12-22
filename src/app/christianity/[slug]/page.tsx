@@ -15,7 +15,16 @@ import { getPublishedArticle } from "@/lib/content/store";
 import { SITE } from "@/lib/groups/seo";
 import { articleFaqs, articlePath, directAnswer, publishedChristianityArticles, redirectTarget, seoArticleFromContent } from "@/lib/seo/content";
 import { withHreflang } from "@/lib/seo/hreflang";
-import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd, jsonLdGraph, jsonLdScript, qaPageJsonLd } from "@/lib/seo/jsonld";
+import {
+  SPEAKABLE_ANSWER_CLASS,
+  articleJsonLd,
+  audioObjectJsonLd,
+  breadcrumbJsonLd,
+  faqPageJsonLd,
+  jsonLdGraph,
+  jsonLdScript,
+  qaPageJsonLd,
+} from "@/lib/seo/jsonld";
 import { OG_SIZE, ogImageUrl } from "@/lib/seo/og";
 import { getTopicHub, topicPath } from "@/lib/seo/topics";
 
@@ -80,6 +89,13 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
   const esExists = Boolean(await getPublishedArticle(slug, { locale: "es" }));
   const body = [article.intro, ...(article.sections ?? []).flatMap((section) => [section.heading, ...section.paragraphs]), ...(article.paragraphs ?? [])].join(" ");
 
+  const audio = audioObjectJsonLd({
+    name: `Listen to this answer: ${article.title}`,
+    description: summary,
+    path,
+    type: "christianity",
+    slug: article.slug,
+  });
   const schema = jsonLdGraph(
     articleJsonLd({
       headline: article.title,
@@ -91,7 +107,10 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
       author,
       section: hub?.name ?? article.topic,
       keywords: article.keywords,
+      speakable: true,
+      audio,
     }),
+    audio,
     qaPageJsonLd(article.title, summary === article.intro ? body : `${summary} ${body}`, path),
     faqs.length > 0 && faqPageJsonLd(faqs),
     breadcrumbJsonLd([
@@ -138,7 +157,10 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
             <ArticleShareRail url={shareUrl} title={article.title} layout="horizontal" />
           </div>
           <ArticleAudioPlayer slug={article.slug} type="christianity" label="answer" className="mt-6" />
-          <section aria-labelledby="short-answer" className="mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6">
+          <section
+            aria-labelledby="short-answer"
+            className={`mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6 ${SPEAKABLE_ANSWER_CLASS}`}
+          >
             <h2 id="short-answer" className="text-sm font-semibold tracking-wide text-[#1565d8]">Short answer</h2>
             <p className="mt-2 text-lg leading-relaxed text-[#142033]">{summary}</p>
           </section>

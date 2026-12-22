@@ -14,10 +14,19 @@ import { getContentServiceClient } from "@/lib/content/supabase";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
-const CACHE_CONTROL = "public, max-age=31536000, immutable";
+// Never CDN-cache this JSON resolver: Netlify can key by path only and ignore ?type=&slug=,
+// which would serve the wrong MP3 URL to every Listen button. The MP3 itself is cached in Storage.
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+  "Netlify-CDN-Cache-Control": "no-store",
+};
 
 type AudioOk = { url: string; cached: boolean };
 type AudioErr = { error: string; code: string };
+
+function audioJson<T>(body: T, status = 200) {
+  return NextResponse.json(body, { status, headers: NO_STORE_HEADERS });
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -25,46 +34,38 @@ export async function GET(request: Request) {
   const typeRaw = searchParams.get("type")?.trim() ?? "";
 
   if (!isValidAudioSlug(slug) || !isAudioContentType(typeRaw)) {
-    return NextResponse.json({ error: "Invalid slug or type.", code: "bad_request" } satisfies AudioErr, { status: 400 });
+    return audioJson({ error: "Invalid slug or type.", code: "bad_request" } satisfies AudioErr, 400);
   }
   const type = typeRaw as AudioContentType;
 
   const article = await resolveNarratable(type, slug);
   if (!article) {
-    return NextResponse.json({ error: "Content not found.", code: "not_found" } satisfies AudioErr, { status: 404 });
+    return audioJson({ error: "Content not found.", code: "not_found" } satisfies AudioErr, 404);
   }
 
   const client = getContentServiceClient();
   if (!client) {
-    return NextResponse.json(
-      { error: "Audio storage is not configured.", code: "not_configured" } satisfies AudioErr,
-      { status: 503 },
-    );
+    return audioJson({ error: "Audio storage is not configured.", code: "not_configured" } satisfies AudioErr, 503);
   }
   if (!process.env.OPENAI_API_KEY) {
-    return NextResponse.json(
-      { error: "Audio generation is not configured.", code: "not_configured" } satisfies AudioErr,
-      { status: 503 },
-    );
+    return audioJson({ error: "Audio generation is not configured.", code: "not_configured" } satisfies AudioErr, 503);
   }
 
   const objectPath = audioObjectPath(type, slug);
 
   const ensured = await ensureAudioBucket(client);
   if (!ensured.ok) {
-    return NextResponse.json({ error: ensured.error, code: "storage" } satisfies AudioErr, { status: 503 });
+    return audioJson({ error: ensured.error, code: "storage" } satisfies AudioErr, 503);
   }
 
   const publicUrl = client.storage.from(AUDIO_BUCKET).getPublicUrl(objectPath).data.publicUrl;
   if (await audioExists(client, type, slug, publicUrl)) {
-    return NextResponse.json({ url: publicUrl, cached: true } satisfies AudioOk);
+    return audioJson({ url: publicUrl, cached: true } satisfies AudioOk);
   }
 
   const narration = narrationFromArticle(article);
   if (!narration) {
-    return NextResponse.json({ error: "Article has no narratable text.", code: "empty" } satisfies AudioErr, {
-      status: 422,
-    });
+    return audioJson({ error: "Article has no narratable text.", code: "empty" } satisfies AudioErr, 422);
   }
 
   let mp3: ArrayBuffer;
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
     mp3 = await synthesizeSpeech(narration);
   } catch (error) {
     const message = error instanceof Error ? error.message : "OpenAI TTS failed.";
-    return NextResponse.json({ error: message, code: "openai" } satisfies AudioErr, { status: 502 });
+    return audioJson({ error: message, code: "openai" } satisfies AudioErr, 502);
   }
 
   const upload = await client.storage.from(AUDIO_BUCKET).upload(objectPath, mp3, {
@@ -85,14 +86,12 @@ export async function GET(request: Request) {
     // Race: another request may have uploaded first — serve public URL if present.
     const retry = await fetch(publicUrl, { method: "HEAD", signal: AbortSignal.timeout(8_000) }).catch(() => null);
     if (retry?.ok) {
-      return NextResponse.json({ url: publicUrl, cached: true } satisfies AudioOk);
+      return audioJson({ url: publicUrl, cached: true } satisfies AudioOk);
     }
-    return NextResponse.json({ error: upload.error.message, code: "storage" } satisfies AudioErr, { status: 503 });
+    return audioJson({ error: upload.error.message, code: "storage" } satisfies AudioErr, 503);
   }
 
-  return NextResponse.json({ url: publicUrl, cached: false } satisfies AudioOk, {
-    headers: { "Cache-Control": CACHE_CONTROL },
-  });
+  return audioJson({ url: publicUrl, cached: false } satisfies AudioOk);
 }
 
 type ServiceClient = NonNullable<ReturnType<typeof getContentServiceClient>>;

@@ -15,7 +15,15 @@ import {
   helpTopicPath,
 } from "@/lib/help";
 import { SITE, publicMetadata } from "@/lib/groups/seo";
-import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd, jsonLdGraph, jsonLdScript } from "@/lib/seo/jsonld";
+import {
+  SPEAKABLE_ANSWER_CLASS,
+  articleJsonLd,
+  audioObjectJsonLd,
+  breadcrumbJsonLd,
+  faqPageJsonLd,
+  jsonLdGraph,
+  jsonLdScript,
+} from "@/lib/seo/jsonld";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -50,6 +58,13 @@ export default async function HelpTopicPage({ params }: PageProps) {
   ];
   const shareUrl = `${SITE}${path}`;
 
+  const audio = audioObjectJsonLd({
+    name: `Listen to this guide: ${topic.title}`,
+    description: topic.answerSummary,
+    path,
+    type: "help",
+    slug: topic.slug,
+  });
   const schema = jsonLdGraph(
     articleJsonLd({
       headline: topic.title,
@@ -57,7 +72,10 @@ export default async function HelpTopicPage({ params }: PageProps) {
       path,
       section: category?.name ?? "Life Help",
       keywords: [topic.name, category?.name ?? "Life Help", "Bible", "prayer"],
+      speakable: true,
+      audio,
     }),
+    audio,
     faqPageJsonLd(topic.faqs),
     breadcrumbJsonLd([{ name: "Home", path: "/" }, ...crumbs]),
   );
@@ -78,7 +96,10 @@ export default async function HelpTopicPage({ params }: PageProps) {
           </div>
           <ArticleAudioPlayer key={topic.slug} slug={topic.slug} type="help" label="guide" className="mt-6" />
 
-          <section aria-labelledby="direct-answer" className="mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6">
+          <section
+            aria-labelledby="direct-answer"
+            className={`mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6 ${SPEAKABLE_ANSWER_CLASS}`}
+          >
             <h2 id="direct-answer" className="text-sm font-semibold tracking-wide text-[#1565d8]">
               A clear word for right now
             </h2>

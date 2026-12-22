@@ -62,6 +62,7 @@ export default function BibleStudyHubPage() {
     ...countries.map((country) => ({ name: country.name, path: worldCountryPath(country.slug) })),
     { name: "Free Host Kit", path: "/bible-study/host-kit" },
     { name: "Free 12-Lesson Bible Study Course", path: "/bible-study/course" },
+    { name: "Bible Reading Plans", path: "/bible/reading-plans" },
     { name: "Life Help", path: "/help" },
   ]);
 
@@ -100,7 +101,7 @@ export default function BibleStudyHubPage() {
         <div className="mx-auto max-w-[1100px] px-5 py-14 sm:py-16">
           <JordanHostCard />
 
-          <section className="mt-16 grid gap-4 lg:grid-cols-2">
+          <section className="mt-16 grid gap-4 lg:grid-cols-3">
             <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
               <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">FREE ONLINE COURSE</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">12-Lesson Bible Study Course</h2>
@@ -109,6 +110,16 @@ export default function BibleStudyHubPage() {
               </p>
               <Link href="/bible-study/course" className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
                 Start the free course
+              </Link>
+            </div>
+            <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
+              <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">READING PLANS</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Daily Bible Reading Plans</h2>
+              <p className="mt-2 text-base leading-7 text-[#52627a]">
+                Interactive plans from 7 days to a full year—check off each day and open every chapter in the Bible reader.
+              </p>
+              <Link href="/bible/reading-plans" className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+                Browse reading plans
               </Link>
             </div>
             <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">

@@ -14,6 +14,7 @@ import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
 import { HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
+import { READING_PLANS, READING_PLANS_PATH, readingPlanPath } from "@/lib/reading-plans";
 import { listApprovedGroups } from "@/lib/groups/queries";
 import { SITE } from "@/lib/groups/seo";
 import { groupPublicPath } from "@/lib/groups/slug";
@@ -31,6 +32,7 @@ const PAGES = [
   "/christianity",
   "/es/christianity",
   "/bible",
+  READING_PLANS_PATH,
   VERSE_TOPICS_HUB_PATH,
   "/privacy",
   "/terms",
@@ -64,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...VERSE_TOPICS.map((topic) => entry(verseTopicPath(topic.slug))),
     ...COURSE_LESSONS.map((lesson) => entry(courseLessonPath(lesson.slug))),
     ...HELP_TOPICS.map((topic) => entry(helpTopicPath(topic.slug))),
+    ...READING_PLANS.map((plan) => entry(readingPlanPath(plan.slug))),
     ...BOOKS.flatMap((book) => [
       entry(`/bible/${book.slug}`),
       entry(`/bible/${book.slug}/questions`),
