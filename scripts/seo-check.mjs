@@ -143,6 +143,9 @@ function checkRedirects() {
   if (!config.includes('"/christianity/does-god-hear-prayer"'))
     warn("next.config.ts: no redirect for the duplicate /christianity/does-god-hear-prayer");
   else ok();
+  if (!config.includes('source: "/blog"') || !config.includes('destination: "/christianity"'))
+    fail('next.config.ts: missing permanent redirect from /blog to /christianity');
+  else ok();
 }
 
 async function checkSite(base) {
@@ -152,7 +155,6 @@ async function checkSite(base) {
     return { status: response.status, text: await response.text(), type: response.headers.get("content-type") ?? "" };
   };
   for (const pathname of [
-    "/blog",
     "/feed.xml",
     "/llms.txt",
     "/llms-full.txt",
@@ -204,6 +206,11 @@ async function checkSite(base) {
   const duplicate = await fetch(`${origin}/christianity/does-god-hear-prayer`, { redirect: "manual" });
   if (![301, 308].includes(duplicate.status)) warn(`/christianity/does-god-hear-prayer returned ${duplicate.status} (expected a permanent redirect)`);
   else ok();
+  const blogHub = await fetch(`${origin}/blog`, { redirect: "manual" });
+  const blogLocation = blogHub.headers.get("location") ?? "";
+  if (![301, 308].includes(blogHub.status) || !/\/christianity\/?$/.test(blogLocation))
+    fail(`/blog returned ${blogHub.status} → ${blogLocation || "(no location)"} (expected permanent redirect to /christianity)`);
+  else ok();
   const robots = (await get("/robots.txt")).text;
   if (/Disallow:\s*\/blog/i.test(robots)) fail("robots.txt blocks /blog");
   else ok();
@@ -212,6 +219,8 @@ async function checkSite(base) {
   if (!/User-Agent:\s*GPTBot/i.test(robots)) warn("robots.txt does not name GPTBot");
   else ok();
   const sitemap = (await get("/sitemap.xml")).text;
+  if (/readtalkpray\.com\/blog</.test(sitemap)) fail("sitemap.xml still lists the removed /blog hub");
+  else ok();
   for (const path of [
     "/bible/verses",
     "/bible/verses/anxiety",
@@ -266,6 +275,8 @@ async function checkSite(base) {
   if (!/bible-study/.test(llms)) fail("llms.txt is missing the bible-study hub");
   else ok();
   if (!/host-kit/.test(llms)) fail("llms.txt is missing the Host Kit");
+  else ok();
+  if (/\]\([^)]*\/blog\)/.test(llms)) fail("llms.txt still links to the removed /blog hub");
   else ok();
   const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
   for (const file of files) {

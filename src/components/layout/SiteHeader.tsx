@@ -13,7 +13,6 @@ const LEFT = [
   { href: "/bible-study", label: "Bible Study" },
   { href: "/christianity", label: "Christianity" },
   { href: "/bible", label: "Bible" },
-  { href: "/blog", label: "Blog" },
   { href: "/#beliefs", label: "About" },
 ];
 

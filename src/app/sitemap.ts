@@ -26,7 +26,6 @@ const PAGES = [
   "/bible-study/host-kit",
   "/christianity",
   "/es/christianity",
-  "/blog",
   "/bible",
   VERSE_TOPICS_HUB_PATH,
   "/privacy",
@@ -46,7 +45,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await publishedChristianityArticles();
   const esArticles = await publishedChristianityArticles("es");
   const pageDates: Record<string, string> = {
-    "/blog": latest(posts.map((post) => post.date)),
     "/christianity": latest(articles.map(articleLastModified)),
     "/es/christianity": latest(esArticles.map(articleLastModified)),
   };
