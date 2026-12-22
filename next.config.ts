@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
+// Temporary recovery fallback for the retired Supabase project. Only public client keys are used.
+const retiredSupabaseHost = "eeeprmtermreavivzswn.supabase.co";
+const configuredSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const useRecoveryConfig = !configuredSupabaseUrl || configuredSupabaseUrl.includes(retiredSupabaseHost);
+
 const nextConfig: NextConfig = {
+  ...(useRecoveryConfig ? {
+    env: {
+      NEXT_PUBLIC_SUPABASE_URL: "https://tojzjrtrjyzsqtrdybdl.supabase.co",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRvanpqcnRyanl6c3F0cmR5YmRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDI0NTcsImV4cCI6MjExMzUxODQ1N30.J0WUywclt5lQ7qC2l0KLFdg6L0A-3v_AxVFWV_9EfJg",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_VEcLad67bjeZ2s0NLqvdkw_CMr35Spk",
+    },
+  } : {}),
+
   agentRules: false,
   // Blog posts are read from content/blog at request time by the sitemap, so ship them with server functions.
   outputFileTracingIncludes: {
@@ -35,7 +48,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "eeeprmtermreavivzswn.supabase.co",
+        hostname: "tojzjrtrjyzsqtrdybdl.supabase.co",
       },
       {
         protocol: "https",
