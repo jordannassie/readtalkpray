@@ -325,7 +325,7 @@ async function saveLinks(client: SupabaseClient, draft: DraftContent, topicSlug:
 function systemPrompt(locale: string) {
   const language =
     locale === "es"
-      ? `Language: write the entire article in natural, accurate Spanish (es). Titles, summaries, sections, FAQ, and keywords must be Spanish. Do not mix in English except for proper names (Jesús, Biblia) and Bible book references in the references array (keep English book names like "John 3:16").`
+      ? `Language: write the entire article in natural, accurate Spanish (es). Titles, summaries, sections, FAQ, keywords, and Scripture references must be Spanish (e.g. "Juan 3:16", "1 Corintios 13:4", "Isaías 53:5"). Do not mix in English except for proper names that are the same in both languages.`
       : `Language: write the entire article in clear English.`;
   return `You write for Read Talk Pray (readtalkpray.com), a network of simple, locally led Bible groups where people read the Bible, talk about it, and pray together.
 

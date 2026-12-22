@@ -1,4 +1,4 @@
-import { BOOKS } from "../bible/books";
+import { BOOK_REFERENCE_NAMES, normalizeBookName } from "../bible/books";
 import { QUESTION_ARTICLES } from "./questions";
 import { DEFAULT_AUTHOR, TOPIC_PILLARS, type ChristianityArticle, type ChristianityTopic } from "./types";
 
@@ -2551,80 +2551,10 @@ export const TOPICS: ChristianityTopic[] = TOPIC_PILLARS.map((pillar) => pillar.
   ARTICLES.some((article) => article.topic === label),
 );
 
-const ES_BOOK_ALIASES: Record<string, string[]> = {
-  genesis: ["génesis"],
-  exodus: ["éxodo"],
-  leviticus: ["levítico"],
-  numbers: ["números"],
-  deuteronomy: ["deuteronomio"],
-  joshua: ["josué"],
-  judges: ["jueces"],
-  "1-samuel": ["1 samuel"],
-  "2-samuel": ["2 samuel"],
-  "1-kings": ["1 reyes"],
-  "2-kings": ["2 reyes"],
-  "1-chronicles": ["1 crónicas"],
-  "2-chronicles": ["2 crónicas"],
-  nehemiah: ["nehemías"],
-  esther: ["ester"],
-  job: ["job"],
-  psalms: ["salmos", "salmo"],
-  proverbs: ["proverbios"],
-  ecclesiastes: ["eclesiastés"],
-  "song-of-solomon": ["cantares", "cantar de los cantares"],
-  isaiah: ["isaías"],
-  jeremiah: ["jeremías"],
-  lamentations: ["lamentaciones"],
-  ezekiel: ["ezequiel"],
-  hosea: ["oseas"],
-  obadiah: ["abdías"],
-  jonah: ["jonás"],
-  micah: ["miqueas"],
-  habakkuk: ["habacuc"],
-  zephaniah: ["sofonías"],
-  haggai: ["hageo"],
-  zechariah: ["zacarías"],
-  malachi: ["malaquías"],
-  matthew: ["mateo"],
-  mark: ["marcos"],
-  luke: ["lucas"],
-  john: ["juan"],
-  acts: ["hechos"],
-  romans: ["romanos"],
-  "1-corinthians": ["1 corintios"],
-  "2-corinthians": ["2 corintios"],
-  galatians: ["gálatas"],
-  ephesians: ["efesios"],
-  philippians: ["filipenses"],
-  colossians: ["colosenses"],
-  "1-thessalonians": ["1 tesalonicenses"],
-  "2-thessalonians": ["2 tesalonicenses"],
-  "1-timothy": ["1 timoteo"],
-  "2-timothy": ["2 timoteo"],
-  philemon: ["filemón"],
-  hebrews: ["hebreos"],
-  james: ["santiago", "jacobo"],
-  "1-peter": ["1 pedro"],
-  "2-peter": ["2 pedro"],
-  "1-john": ["1 juan"],
-  "2-john": ["2 juan"],
-  "3-john": ["3 juan"],
-  jude: ["judas"],
-  revelation: ["apocalipsis"],
-};
-
-const BOOK_NAMES: [string, (typeof BOOKS)[number]][] = BOOKS.flatMap((book) => {
-  const names =
-    book.slug === "psalms"
-      ? ["psalms", "psalm", ...(ES_BOOK_ALIASES.psalms ?? [])]
-      : [book.name.toLowerCase(), ...(ES_BOOK_ALIASES[book.slug] ?? [])];
-  return names.map((name): [string, (typeof BOOKS)[number]] => [name, book]);
-});
-
 export function scriptureHref(reference: string) {
-  const normalized = reference.toLowerCase().replace(/[–—]/g, "-");
-  for (const [name, book] of BOOK_NAMES) {
-    if (!normalized.startsWith(`${name} `)) continue;
+  const normalized = normalizeBookName(reference).replace(/[–—]/g, "-");
+  for (const { name, book } of BOOK_REFERENCE_NAMES) {
+    if (!normalized.startsWith(`${name} `) && normalized !== name) continue;
     const chapter = Number(normalized.slice(name.length).trim().match(/^(\d+)/)?.[1]);
     if (!chapter || chapter > book.chapterCount) return null;
     return `/bible/${book.slug}/${chapter}`;
