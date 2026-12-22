@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { GrowCta } from "@/components/christianity/GrowCta";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { publicMetadata } from "@/lib/groups/seo";
+import { articlePath, articlesForTopic, directAnswer } from "@/lib/seo/content";
+import { breadcrumbJsonLd, collectionPageJsonLd, jsonLdGraph, jsonLdScript } from "@/lib/seo/jsonld";
+import { OG_SIZE, ogImageUrl } from "@/lib/seo/og";
+import { TOPIC_HUBS, getTopicHub, topicPath, type TopicHub } from "@/lib/seo/topics";
+
+type PageProps = { params: Promise<{ topic: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return TOPIC_HUBS.map((hub) => ({ topic: hub.slug }));
+}
+
+const heading = (hub: TopicHub) => `${hub.name}: Bible Answers to Common Questions`;
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { topic } = await params;
+  const hub = getTopicHub(topic);
+  if (!hub) return {};
+  const base = publicMetadata({ title: `${hub.name} Questions`, description: hub.description, path: topicPath(hub.slug) });
+  const image = ogImageUrl(heading(hub), hub.name);
+  return {
+    ...base,
+    openGraph: { ...base.openGraph, images: [{ url: image, ...OG_SIZE, alt: heading(hub) }] },
+    twitter: { ...base.twitter, images: [image] },
+  };
+}
+
+export default async function TopicHubPage({ params }: PageProps) {
+  const { topic } = await params;
+  const hub = getTopicHub(topic);
+  if (!hub) notFound();
+  const articles = articlesForTopic(hub);
+  const path = topicPath(hub.slug);
+  const schema = jsonLdGraph(
+    collectionPageJsonLd({
+      name: heading(hub),
+      description: hub.description,
+      path,
+      items: articles.map((article) => ({ name: article.title, path: articlePath(article.slug) })),
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Christianity", path: "/christianity" },
+      { name: hub.name, path },
+    ]),
+  );
+
+  return (
+    <div className="min-h-screen bg-white text-[#142033]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }} />
+      <SiteHeader activeHref="/christianity" />
+      <main className="mx-auto max-w-3xl px-5 py-12">
+        <nav aria-label="Breadcrumb" className="text-sm text-[#52627a]">
+          <Link href="/" className="hover:text-[#1976F3]">Home</Link>
+          <span className="mx-2">/</span>
+          <Link href="/christianity" className="hover:text-[#1976F3]">Christianity</Link>
+          <span className="mx-2">/</span>
+          <span aria-current="page">{hub.name}</span>
+        </nav>
+        <h1 className="mt-5 text-4xl font-semibold tracking-tight">{heading(hub)}</h1>
+        <p className="mt-4 text-lg leading-relaxed text-[#334155]">{hub.description}</p>
+        {articles.length ? (
+          <ul className="mt-8 divide-y divide-[#e6ebf2] rounded-3xl border border-[#e6ebf2]">
+            {articles.map((article) => (
+              <li key={article.slug}>
+                <Link href={articlePath(article.slug)} className="block px-5 py-4 hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1976F3]">
+                  <h2 className="text-lg font-semibold text-[#142033]">{article.title}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[#52627a]">{directAnswer(article)}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-8 text-base text-[#52627a]">
+            Answers for this topic are on the way. <Link href="/christianity" className="font-semibold text-[#1976F3]">Browse all questions</Link>.
+          </p>
+        )}
+        <h2 className="mt-10 text-xl font-semibold tracking-tight">More topics</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {TOPIC_HUBS.filter((item) => item.slug !== hub.slug).map((item) => (
+            <li key={item.slug}>
+              <Link href={topicPath(item.slug)} className="inline-block rounded-full bg-[#e8f1ff] px-3 py-1 text-sm font-medium text-[#1565d8]">
+                {item.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <GrowCta />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

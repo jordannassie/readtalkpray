@@ -2,14 +2,28 @@
 
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
-import { useMemo, useState } from "react";
-import { ARTICLES, FEATURED, TOPICS, filterArticles } from "@/lib/christianity/articles";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { FEATURED, TOPICS, filterArticles } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
+import { articlesForTopic, liveArticles } from "@/lib/seo/content";
+import { TOPIC_HUBS, topicHubForName, topicPath } from "@/lib/seo/topics";
+
+const LIVE_ARTICLES = liveArticles();
+
+// /christianity?q= is the search URL advertised in the site's SearchAction markup.
+const subscribeToUrl = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+};
+const readUrlQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
+const serverUrlQuery = () => "";
 
 export function ChristianityCenter({ heading = "h1", library = true }: { heading?: "h1" | "h2"; library?: boolean }) {
   const Title = heading;
-  const [query, setQuery] = useState("");
-  const results = useMemo(() => filterArticles(ARTICLES, query), [query]);
+  const urlQuery = useSyncExternalStore(subscribeToUrl, readUrlQuery, serverUrlQuery);
+  const [typed, setQuery] = useState<string | null>(null);
+  const query = typed ?? (library ? urlQuery : "");
+  const results = useMemo(() => filterArticles(LIVE_ARTICLES, query), [query]);
   const searching = query.trim().length > 0;
 
   return (
@@ -96,13 +110,32 @@ export function ChristianityCenter({ heading = "h1", library = true }: { heading
       </section>
       {library && !searching ? (
         <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#142033]">Answers by topic</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-[#142033]">Browse by topic</h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {TOPIC_HUBS.map((hub) => {
+              const count = articlesForTopic(hub).length;
+              return (
+                <li key={hub.slug}>
+                  <Link href={topicPath(hub.slug)} className="block h-full rounded-3xl border border-[#e6ebf2] bg-white px-5 py-4 hover:border-[#1976F3] hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1976F3]">
+                    <h3 className="text-base font-semibold text-[#142033]">{hub.name}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[#52627a]">{hub.description}</p>
+                    {count ? <p className="mt-2 text-sm font-semibold text-[#1976F3]">{count === 1 ? "1 answer" : `${count} answers`}</p> : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <h2 className="mt-12 text-2xl font-semibold tracking-tight text-[#142033]">Answers by topic</h2>
           <div className="mt-6 space-y-8">
             {TOPICS.map((topic) => {
-              const items = ARTICLES.filter((article) => article.topic === topic);
+              const items = LIVE_ARTICLES.filter((article) => article.topic === topic);
+              if (!items.length) return null;
+              const hub = topicHubForName(topic);
               return (
                 <section key={topic}>
-                  <h3 className="text-sm font-semibold tracking-wide text-[#1976F3]">{topic}</h3>
+                  <h3 className="text-sm font-semibold tracking-wide text-[#1976F3]">
+                    {hub ? <Link href={topicPath(hub.slug)} className="hover:underline">{topic}</Link> : topic}
+                  </h3>
                   <ul className="mt-3 divide-y divide-[#e6ebf2] rounded-3xl border border-[#e6ebf2] bg-white">
                     {items.map((article) => (
                       <li key={article.slug}>
