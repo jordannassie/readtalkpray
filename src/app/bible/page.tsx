@@ -65,6 +65,17 @@ export default function BibleHubPage() {
           </p>
         </section>
 
+        <section className="mt-12" aria-labelledby="people-of-the-bible">
+          <h2 id="people-of-the-bible" className="text-2xl font-semibold tracking-tight">People of the Bible</h2>
+          <p className="mt-2 max-w-3xl text-base leading-7 text-[#52627a]">
+            Meet 30 major Old and New Testament figures—Moses, David, Mary, Paul, and more—with story, key verses, and Read · Talk · Pray takeaways.{" "}
+            <Link href="/bible/people" className="font-semibold text-[#1976F3] hover:underline">
+              Browse People of the Bible
+            </Link>
+            .
+          </p>
+        </section>
+
         <section className="mt-12" aria-labelledby="verse-topics">
           <h2 id="verse-topics" className="text-2xl font-semibold tracking-tight">Bible verses by topic</h2>
           <p className="mt-2 max-w-3xl text-base leading-7 text-[#52627a]">

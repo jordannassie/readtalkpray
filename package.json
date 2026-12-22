@@ -7,7 +7,7 @@
     "build": "node scripts/guard-deploy.mjs && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --import ./src/lib/leads/test-register.mjs --test src/lib/leads/*.test.ts src/lib/groups/*.test.ts src/lib/globe/*.test.ts src/lib/auth/*.test.ts src/lib/christianity/*.test.ts src/lib/fund/*.test.ts src/lib/bible/*.test.ts src/lib/bible-study/*.test.ts src/lib/content/*.test.ts src/lib/course/*.test.ts src/lib/help/*.test.ts src/lib/reading-plans/*.test.ts src/lib/agent-search/*.test.ts",
+    "test": "node --experimental-strip-types --import ./src/lib/leads/test-register.mjs --test src/lib/leads/*.test.ts src/lib/groups/*.test.ts src/lib/globe/*.test.ts src/lib/auth/*.test.ts src/lib/christianity/*.test.ts src/lib/fund/*.test.ts src/lib/bible/*.test.ts src/lib/bible-study/*.test.ts src/lib/content/*.test.ts src/lib/course/*.test.ts src/lib/help/*.test.ts src/lib/people/*.test.ts src/lib/prayers/*.test.ts src/lib/reading-plans/*.test.ts src/lib/agent-search/*.test.ts",
     "test:sql": "node scripts/test-rtp-sql.mjs",
     "seo:check": "node scripts/seo-check.mjs"
   },

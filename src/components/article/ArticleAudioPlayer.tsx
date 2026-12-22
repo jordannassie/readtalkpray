@@ -7,8 +7,8 @@ const SPEEDS = [1, 1.25, 1.5, 2] as const;
 
 type ArticleAudioPlayerProps = {
   slug: string;
-  type: "christianity" | "blog" | "course" | "help";
-  label?: "answer" | "article" | "lesson" | "guide";
+  type: "christianity" | "blog" | "course" | "help" | "people" | "prayers";
+  label?: "answer" | "article" | "lesson" | "guide" | "prayer";
   className?: string;
 };
 
@@ -17,6 +17,7 @@ const HEADINGS: Record<NonNullable<ArticleAudioPlayerProps["label"]>, string> = 
   article: "Listen to this article",
   lesson: "Listen to this lesson",
   guide: "Listen to this guide",
+  prayer: "Listen & Pray Along",
 };
 
 function formatTime(seconds: number) {

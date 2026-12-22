@@ -118,7 +118,7 @@ export default async function HomePage() {
       <StartGuide />
 
       <section className="bg-white px-5 py-14 sm:py-16">
-        <div className="mx-auto grid max-w-[1100px] gap-4 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[1100px] gap-4 lg:grid-cols-3">
           <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
             <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">FREE ONLINE COURSE</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">12-Lesson Bible Study Course</h2>
@@ -137,6 +137,16 @@ export default async function HomePage() {
             </p>
             <Link href="/help" className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
               Explore Life Help
+            </Link>
+          </div>
+          <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">PRAYERS</p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Prayers for Everyday Life</h2>
+            <p className="mt-2 text-base leading-7 text-[#52627a]">
+              Morning, healing, family, and guidance prayers you can pray now—with Scripture and simple next steps.
+            </p>
+            <Link href="/prayers" className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+              Browse prayers
             </Link>
           </div>
         </div>

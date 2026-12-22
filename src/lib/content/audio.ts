@@ -1,5 +1,5 @@
 export const AUDIO_BUCKET = "article-audio";
-export const AUDIO_TYPES = ["christianity", "blog", "course", "help"] as const;
+export const AUDIO_TYPES = ["christianity", "blog", "course", "help", "people", "prayers"] as const;
 export type AudioContentType = (typeof AUDIO_TYPES)[number];
 
 /** Fields the TTS narrator needs — articles, lessons, and help guides all map here. */

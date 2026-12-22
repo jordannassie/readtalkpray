@@ -73,7 +73,7 @@ export function audioObjectJsonLd(input: {
   name: string;
   description: string;
   path: string;
-  type: "christianity" | "blog" | "course" | "help";
+  type: "christianity" | "blog" | "course" | "help" | "people" | "prayers";
   slug: string;
 }): JsonLdNode {
   const pageUrl = absoluteUrl(input.path);

@@ -17,12 +17,16 @@ describe("content audio helpers", () => {
     assert.equal(isAudioContentType("blog"), true);
     assert.equal(isAudioContentType("course"), true);
     assert.equal(isAudioContentType("help"), true);
+    assert.equal(isAudioContentType("people"), true);
+    assert.equal(isAudioContentType("prayers"), true);
     assert.equal(isAudioContentType("other"), false);
     assert.equal(isValidAudioSlug("what-is-the-gospel"), true);
     assert.equal(isValidAudioSlug("../secret"), false);
     assert.equal(audioObjectPath("blog", "hello"), "blog/hello.mp3");
     assert.equal(audioObjectPath("course", "who-is-jesus-christ"), "course/who-is-jesus-christ.mp3");
     assert.equal(audioObjectPath("help", "anxiety"), "help/anxiety.mp3");
+    assert.equal(audioObjectPath("people", "moses"), "people/moses.mp3");
+    assert.equal(audioObjectPath("prayers", "morning-prayer"), "prayers/morning-prayer.mp3");
   });
 
   it("strips markdown and html", () => {

@@ -29,7 +29,7 @@ jobs:
       - name: Lint
         # The rest of the repo has pre-existing lint errors (src/lib/auth, GroupFinder, etc.),
         # so CI lints the blog/SEO code strictly. Switch to `npm run lint` once those are fixed.
-        run: npx eslint --max-warnings=0 src/lib/appLinks.ts src/lib/blog src/components/blog src/app/blog src/app/feed.xml src/app/llms.txt src/app/llms-full.txt src/app/sitemap.ts src/components/layout/SiteFooter.tsx src/app/bible-study src/components/bible-study src/lib/bible-study src/lib/course src/lib/help src/app/help src/components/course src/components/help src/components/content src/components/article src/app/api/content src/lib/content scripts/seo-check.mjs
+        run: npx eslint --max-warnings=0 src/lib/appLinks.ts src/lib/blog src/components/blog src/app/blog src/app/feed.xml src/app/llms.txt src/app/llms-full.txt src/app/sitemap.ts src/components/layout/SiteFooter.tsx src/app/bible-study src/components/bible-study src/lib/bible-study src/lib/course src/lib/help src/lib/people src/lib/prayers src/app/help src/app/bible/people src/app/prayers src/components/course src/components/help src/components/people src/components/prayers src/components/content src/components/article src/app/api/content src/lib/content scripts/seo-check.mjs
 
       - name: Build site
         run: npm run build
