@@ -170,6 +170,9 @@ async function checkSite(base) {
     "/bible/john/1",
     "/bible/verses",
     "/bible/verses/anxiety",
+    "/bible-study",
+    "/bible-study/texas",
+    "/bible-study/texas/austin",
   ]) {
     const { status } = await get(pathname);
     if (status !== 200) fail(`${pathname} returned ${status}`);
@@ -206,10 +209,24 @@ async function checkSite(base) {
   if (!/User-Agent:\s*GPTBot/i.test(robots)) warn("robots.txt does not name GPTBot");
   else ok();
   const sitemap = (await get("/sitemap.xml")).text;
-  for (const path of ["/bible/verses", "/bible/verses/anxiety", "/es/christianity", "/es/christianity/who-is-jesus"]) {
+  for (const path of ["/bible/verses", "/bible/verses/anxiety", "/es/christianity", "/es/christianity/who-is-jesus", "/bible-study", "/bible-study/texas/austin"]) {
     if (!sitemap.includes(path)) fail(`sitemap.xml is missing ${path}`);
     else ok();
   }
+  const cityPage = await get("/bible-study/texas/austin");
+  if (!/<h1[^>]*>Bible Study in Austin, TX/.test(cityPage.text)) fail("/bible-study/texas/austin is missing the city H1");
+  else ok();
+  if (!/"@type":"FAQPage"/.test(cityPage.text) || !/"@type":"BreadcrumbList"/.test(cityPage.text) || !/"@type":"HowTo"/.test(cityPage.text))
+    fail("/bible-study/texas/austin is missing FAQPage, BreadcrumbList, or HowTo JSON-LD");
+  else ok();
+  if (!/Ask Jordan for help/.test(cityPage.text)) fail("/bible-study/texas/austin is missing the Jordan host form");
+  else ok();
+  const hub = await get("/bible-study");
+  if (!/Start or Join a Bible Study Group in Your City/.test(hub.text)) fail("/bible-study is missing the hub H1");
+  else ok();
+  const llms = (await get("/llms.txt")).text;
+  if (!/bible-study/.test(llms)) fail("llms.txt is missing the bible-study hub");
+  else ok();
   const files = fs.readdirSync(BLOG_DIR).filter((file) => /\.mdx?$/.test(file));
   for (const file of files) {
     const slug = file.replace(/\.mdx?$/, "");
