@@ -15,10 +15,14 @@ describe("content audio helpers", () => {
   it("validates type and slug", () => {
     assert.equal(isAudioContentType("christianity"), true);
     assert.equal(isAudioContentType("blog"), true);
+    assert.equal(isAudioContentType("course"), true);
+    assert.equal(isAudioContentType("help"), true);
     assert.equal(isAudioContentType("other"), false);
     assert.equal(isValidAudioSlug("what-is-the-gospel"), true);
     assert.equal(isValidAudioSlug("../secret"), false);
     assert.equal(audioObjectPath("blog", "hello"), "blog/hello.mp3");
+    assert.equal(audioObjectPath("course", "who-is-jesus-christ"), "course/who-is-jesus-christ.mp3");
+    assert.equal(audioObjectPath("help", "anxiety"), "help/anxiety.mp3");
   });
 
   it("strips markdown and html", () => {

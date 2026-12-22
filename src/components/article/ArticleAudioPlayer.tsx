@@ -7,9 +7,16 @@ const SPEEDS = [1, 1.25, 1.5, 2] as const;
 
 type ArticleAudioPlayerProps = {
   slug: string;
-  type: "christianity" | "blog";
-  label?: "answer" | "article";
+  type: "christianity" | "blog" | "course" | "help";
+  label?: "answer" | "article" | "lesson" | "guide";
   className?: string;
+};
+
+const HEADINGS: Record<NonNullable<ArticleAudioPlayerProps["label"]>, string> = {
+  answer: "Listen to this answer",
+  article: "Listen to this article",
+  lesson: "Listen to this lesson",
+  guide: "Listen to this guide",
 };
 
 function formatTime(seconds: number) {
@@ -146,7 +153,7 @@ export function ArticleAudioPlayer({
     setSpeedIndex((index) => (index + 1) % SPEEDS.length);
   }
 
-  const heading = label === "article" ? "Listen to this article" : "Listen to this answer";
+  const heading = HEADINGS[label] ?? HEADINGS.answer;
   const progress = duration > 0 ? (current / duration) * 100 : 0;
 
   return (

@@ -1,8 +1,16 @@
-import type { ContentArticle } from "./types";
-
 export const AUDIO_BUCKET = "article-audio";
-export const AUDIO_TYPES = ["christianity", "blog"] as const;
+export const AUDIO_TYPES = ["christianity", "blog", "course", "help"] as const;
 export type AudioContentType = (typeof AUDIO_TYPES)[number];
+
+/** Fields the TTS narrator needs — articles, lessons, and help guides all map here. */
+export type NarratableContent = {
+  title: string;
+  answerSummary?: string | null;
+  intro?: string | null;
+  sections?: { heading: string; paragraphs: string[] }[] | null;
+  paragraphs?: string[] | null;
+  bodyMarkdown?: string | null;
+};
 
 /** OpenAI TTS input limit per request. Leave a little headroom for safety. */
 export const TTS_CHUNK_LIMIT = 4000;
@@ -43,7 +51,7 @@ export function stripToPlainText(value: string) {
     .trim();
 }
 
-export function narrationFromArticle(article: ContentArticle) {
+export function narrationFromArticle(article: NarratableContent) {
   const parts: string[] = [article.title];
   const summary = article.answerSummary?.trim();
   if (summary) parts.push(summary);

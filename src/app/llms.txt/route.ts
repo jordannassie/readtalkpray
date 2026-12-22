@@ -2,6 +2,8 @@ import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { FEATURED } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
+import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
+import { HELP_CATEGORIES, HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
 import { SITE } from "@/lib/groups/seo";
 import { articlePath, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
@@ -25,7 +27,9 @@ The site has public libraries for short, Bible-based answers to questions about 
 ## Key pages
 - [Home and group finder](${SITE}/): find a Bible group or start one
 - [Bible study cities (United States & world)](${SITE}/bible-study): start or join a Bible study group in your city
+- [Free 12-lesson online Bible study course](${SITE}${COURSE_PATH}): self-paced Read · Talk · Pray lessons, no sign-up
 - [Free Host Kit](${SITE}/bible-study/host-kit): printable 4-week Gospel of John host kit
+- [Life Help hub](${SITE}${HELP_PATH}): biblical help for anxiety, grief, marriage, purpose, and more
 - [Start a group](${SITE}/app/start): apply to lead a Read Talk Pray group
 - [Why Read Talk Pray](${SITE}/why)
 - [Statement of faith](${SITE}/statement-of-faith)
@@ -34,6 +38,15 @@ The site has public libraries for short, Bible-based answers to questions about 
 - [Preguntas sobre el cristianismo (Español)](${SITE}/es/christianity)
 - [Bible](${SITE}/bible): all 66 books, World English Bible (public domain)
 - [Bible verses by topic](${SITE}${VERSE_TOPICS_HUB_PATH})
+
+## Free Bible study course
+${COURSE_LESSONS.map((lesson) => `- [Lesson ${lesson.number}: ${lesson.title}](${SITE}${courseLessonPath(lesson.slug)}): ${lesson.answerSummary}`).join("\n")}
+
+## Life Help topics
+${HELP_CATEGORIES.map((category) => {
+  const topics = HELP_TOPICS.filter((topic) => topic.category === category.id);
+  return `### ${category.name}\n${topics.map((topic) => `- [${topic.title}](${SITE}${helpTopicPath(topic.slug)}): ${topic.answerSummary}`).join("\n")}`;
+}).join("\n\n")}
 
 ## Question topics
 ${TOPIC_HUBS.map((hub) => `- [${hub.name}](${SITE}${topicPath(hub.slug)}): ${hub.description}`).join("\n")}

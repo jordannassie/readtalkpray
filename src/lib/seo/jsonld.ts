@@ -149,6 +149,64 @@ export function collectionPageJsonLd(input: {
   };
 }
 
+export function courseJsonLd(input: {
+  name: string;
+  description: string;
+  path: string;
+  lessons: { name: string; path: string; position: number }[];
+}): JsonLdNode {
+  const url = absoluteUrl(input.path);
+  return {
+    "@type": "Course",
+    "@id": `${url}#course`,
+    name: input.name,
+    description: input.description,
+    url,
+    inLanguage: "en-US",
+    isAccessibleForFree: true,
+    provider: { "@id": ORGANIZATION_ID },
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "online",
+      courseWorkload: "PT3H",
+    },
+    numberOfCredits: input.lessons.length,
+    hasPart: input.lessons.map((lesson) => ({
+      "@type": "LearningResource",
+      position: lesson.position,
+      name: lesson.name,
+      url: absoluteUrl(lesson.path),
+    })),
+  };
+}
+
+export function learningResourceJsonLd(input: {
+  name: string;
+  description: string;
+  path: string;
+  position?: number;
+  timeRequired?: string;
+  isPartOfPath?: string;
+}): JsonLdNode {
+  const url = absoluteUrl(input.path);
+  return {
+    "@type": "LearningResource",
+    "@id": `${url}#lesson`,
+    name: input.name,
+    description: input.description,
+    url,
+    inLanguage: "en-US",
+    isAccessibleForFree: true,
+    learningResourceType: "Lesson",
+    ...(input.position ? { position: input.position } : {}),
+    ...(input.timeRequired ? { timeRequired: input.timeRequired } : {}),
+    ...(input.isPartOfPath
+      ? { isPartOf: { "@type": "Course", "@id": `${absoluteUrl(input.isPartOfPath)}#course` } }
+      : {}),
+    provider: { "@id": ORGANIZATION_ID },
+  };
+}
+
 export function jsonLdGraph(...nodes: (JsonLdNode | null | undefined | false)[]) {
   return { "@context": "https://schema.org", "@graph": nodes.filter(Boolean) };
 }
