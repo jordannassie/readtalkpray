@@ -1,15 +1,15 @@
-import { getAllPosts } from "@/lib/blog/posts";
+import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { BLOG_DESCRIPTION } from "@/lib/blog/seo";
 import { SITE } from "@/lib/groups/seo";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
 function escapeXml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-export function GET() {
-  const posts = getAllPosts();
+export async function GET() {
+  const posts = await listPublishedBlogPosts();
   const items = posts
     .map((post) => {
       const url = `${SITE}/blog/${post.slug}`;

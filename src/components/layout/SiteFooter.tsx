@@ -9,6 +9,7 @@ const NAV = [
   { href: "/app/start", label: "Start a Group" },
   { href: "/#how", label: "How It Works" },
   { href: "/christianity", label: "Christianity" },
+  { href: "/bible", label: "Bible" },
   { href: "/blog", label: "Blog" },
   { href: "/why", label: "Why Read Talk Pray" },
   { href: "/fund", label: "Bible Group Marketing Fund" },

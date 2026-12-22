@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       { source: "/start", destination: "/app/start", permanent: false },
       { source: "/start-a-church", destination: "/app/start", permanent: false },
       { source: "/my-church", destination: "/app", permanent: false },
+      { source: "/christianity/does-god-hear-prayer", destination: "/christianity/does-god-hear-my-prayers", permanent: true },
     ];
   },
   async headers() {
@@ -31,6 +32,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       })),
     ];
+  },
+  // IndexNow only accepts URLs under the key file's directory, so the key is served from the site root.
+  async rewrites() {
+    const key = process.env.INDEXNOW_KEY?.trim();
+    return key && /^[a-zA-Z0-9-]{8,128}$/.test(key) ? [{ source: `/${key}.txt`, destination: "/api/indexnow/verify" }] : [];
   },
   images: {
     remotePatterns: [
