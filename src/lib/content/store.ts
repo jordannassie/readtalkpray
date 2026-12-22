@@ -1,9 +1,10 @@
 import { getAllPosts } from "../blog/posts";
 import type { BlogPost } from "../blog/types";
 import { ARTICLES, FEATURED, type ChristianityArticle } from "../christianity/articles";
+import { DEFAULT_AUTHOR } from "../christianity/types";
 import { DEFAULT_LOCALE, getPublishedArticleFromDb, listPublishedArticlesFromDb, listTopicsFromDb } from "./supabase";
-import { TOPIC_PILLARS, ctaForTopic, topicSlugForBlogCategory, topicSlugForSeed, type TopicPillar } from "./topics";
-import type { ContentArticle, ContentArticleRow, ContentFaq, ContentType } from "./types";
+import { TOPIC_PILLARS, ctaForTopic, topicSlugForBlogCategory, type TopicPillar } from "./topics";
+import type { ContentArticle, ContentArticleRow, ContentType } from "./types";
 
 // Server only: blog posts are read from disk.
 
@@ -13,36 +14,25 @@ export type ArticleQuery = {
   contentType?: ContentType | "all";
 };
 
-// Seed entries may carry these richer fields; fall back when they do not.
-type SeedExtras = {
-  topicSlug?: string;
-  answerSummary?: string;
-  faq?: ContentFaq[];
-  author?: string;
-  publishedAt?: string;
-  updatedAt?: string;
-};
-
 export function fromChristianitySeed(article: ChristianityArticle): ContentArticle {
-  const extra = article as SeedExtras;
   return {
     slug: article.slug,
     title: article.title,
     contentType: "christianity",
-    topicSlug: extra.topicSlug ?? topicSlugForSeed(article.slug, article.topic),
+    topicSlug: article.topicSlug,
     keywords: article.keywords,
-    answerSummary: extra.answerSummary ?? article.intro,
+    answerSummary: article.answerSummary,
     intro: article.intro,
     bodyMarkdown: null,
     sections: article.sections ?? [],
     paragraphs: article.paragraphs,
     references: article.references,
-    faq: extra.faq ?? [],
+    faq: article.faq,
     cta: article.cta ?? null,
-    author: extra.author ?? "Read Talk Pray",
+    author: article.author ?? DEFAULT_AUTHOR,
     imageUrl: article.image ?? FEATURED.find((card) => card.slug === article.slug)?.image ?? null,
-    publishedAt: extra.publishedAt ?? null,
-    updatedAt: extra.updatedAt ?? null,
+    publishedAt: article.publishedAt ?? null,
+    updatedAt: article.updatedAt ?? null,
     locale: DEFAULT_LOCALE,
     source: "seed",
   };

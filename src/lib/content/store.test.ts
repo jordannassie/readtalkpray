@@ -52,7 +52,7 @@ test("seed content is served without Supabase", async () => {
   assert.equal(await getPublishedArticle("how-to-lead-a-bible-study"), null);
   assert.ok(await getPublishedArticle("how-to-lead-a-bible-study", { contentType: "blog" }));
   assert.ok((await getTopicArticles("prayer")).length);
-  const pillars = new Set(TOPIC_PILLARS.map((topic) => topic.slug));
+  const pillars = new Set<string | null>(TOPIC_PILLARS.map((topic) => topic.slug));
   for (const article of getSeedArticles()) assert.ok(pillars.has(article.topicSlug ?? ""), article.slug);
 });
 
