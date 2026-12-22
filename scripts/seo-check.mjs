@@ -176,6 +176,10 @@ async function checkSite(base) {
     "/bible-study/texas",
     "/bible-study/texas/austin",
     "/bible-study/host-kit",
+    "/bible-study/course",
+    "/bible-study/course/who-is-jesus-christ",
+    "/help",
+    "/help/anxiety",
     "/bible-study/world/united-kingdom",
     "/bible-study/world/united-kingdom/london",
   ]) {
@@ -229,6 +233,10 @@ async function checkSite(base) {
     "/bible-study",
     "/bible-study/texas/austin",
     "/bible-study/host-kit",
+    "/bible-study/course",
+    "/bible-study/course/who-is-jesus-christ",
+    "/help",
+    "/help/anxiety",
     "/bible-study/world/united-kingdom",
     "/bible-study/world/united-kingdom/london",
   ]) {
@@ -271,10 +279,44 @@ async function checkSite(base) {
   else ok();
   if (!/Browse by country/i.test(hubHtml)) fail("/bible-study is missing the global countries browse section");
   else ok();
+  const courseHub = await get("/bible-study/course");
+  const courseHubHtml = courseHub.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/Free 12-Lesson Online Bible Study Course/.test(courseHubHtml)) fail("/bible-study/course is missing the course H1");
+  else ok();
+  if (!/"@type":"Course"/.test(courseHubHtml) || !/"@type":"BreadcrumbList"/.test(courseHubHtml))
+    fail("/bible-study/course is missing Course or BreadcrumbList JSON-LD");
+  else ok();
+  const courseLesson = await get("/bible-study/course/who-is-jesus-christ");
+  const courseLessonHtml = courseLesson.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/<h1[^>]*>Who Is Jesus Christ\?/.test(courseLessonHtml)) fail("/bible-study/course/who-is-jesus-christ is missing the lesson H1");
+  else ok();
+  if (!/"@type":"LearningResource"/.test(courseLessonHtml) || !/"@type":"FAQPage"/.test(courseLessonHtml))
+    fail("/bible-study/course/who-is-jesus-christ is missing LearningResource or FAQPage JSON-LD");
+  else ok();
+  if (!/Listen to this lesson/.test(courseLessonHtml)) fail("/bible-study/course/who-is-jesus-christ is missing the lesson audio player");
+  else ok();
+  const helpHub = await get("/help");
+  const helpHubHtml = helpHub.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/Biblical Help for Real Life/.test(helpHubHtml)) fail("/help is missing the Life Help H1");
+  else ok();
+  if (!/"@type":"CollectionPage"/.test(helpHubHtml) || !/"@type":"BreadcrumbList"/.test(helpHubHtml))
+    fail("/help is missing CollectionPage or BreadcrumbList JSON-LD");
+  else ok();
+  const helpTopic = await get("/help/anxiety");
+  const helpTopicHtml = helpTopic.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/"@type":"Article"/.test(helpTopicHtml) || !/"@type":"FAQPage"/.test(helpTopicHtml) || !/"@type":"BreadcrumbList"/.test(helpTopicHtml))
+    fail("/help/anxiety is missing Article, FAQPage, or BreadcrumbList JSON-LD");
+  else ok();
+  if (!/Listen to this guide/.test(helpTopicHtml)) fail("/help/anxiety is missing the guide audio player");
+  else ok();
   const llms = (await get("/llms.txt")).text;
   if (!/bible-study/.test(llms)) fail("llms.txt is missing the bible-study hub");
   else ok();
   if (!/host-kit/.test(llms)) fail("llms.txt is missing the Host Kit");
+  else ok();
+  if (!/bible-study\/course/.test(llms)) fail("llms.txt is missing the free Bible study course");
+  else ok();
+  if (!/\/help/.test(llms)) fail("llms.txt is missing the Life Help hub");
   else ok();
   if (/\]\([^)]*\/blog\)/.test(llms)) fail("llms.txt still links to the removed /blog hub");
   else ok();

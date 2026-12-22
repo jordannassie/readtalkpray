@@ -8,7 +8,7 @@ import {
   narrationFromArticle,
   type AudioContentType,
 } from "@/lib/content/audio";
-import { getPublishedArticle } from "@/lib/content/store";
+import { resolveNarratable } from "@/lib/content/audio-resolve";
 import { getContentServiceClient } from "@/lib/content/supabase";
 
 export const maxDuration = 60;
@@ -29,9 +29,9 @@ export async function GET(request: Request) {
   }
   const type = typeRaw as AudioContentType;
 
-  const article = await getPublishedArticle(slug, { contentType: type });
+  const article = await resolveNarratable(type, slug);
   if (!article) {
-    return NextResponse.json({ error: "Article not found.", code: "not_found" } satisfies AudioErr, { status: 404 });
+    return NextResponse.json({ error: "Content not found.", code: "not_found" } satisfies AudioErr, { status: 404 });
   }
 
   const client = getContentServiceClient();

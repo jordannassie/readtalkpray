@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleAudioPlayer } from "@/components/article/ArticleAudioPlayer";
 import { ArticleShareLayout, ArticleShareRail } from "@/components/article/ArticleShareRail";
 import { StartBibleStudyBanner } from "@/components/bible-study/StartBibleStudyBanner";
+import { StudyPillarCta } from "@/components/content/StudyPillarCta";
 import { GrowCta } from "@/components/christianity/GrowCta";
 import { LanguageSwitcher } from "@/components/christianity/LanguageSwitcher";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -210,6 +211,7 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
               </li>
             ))}
           </ul>
+          <StudyPillarCta />
           <StartBibleStudyBanner source="christianity_article" />
           <GrowCta />
         </ArticleShareLayout>

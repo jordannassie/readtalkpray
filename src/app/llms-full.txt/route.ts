@@ -2,6 +2,8 @@ import { BOOKS } from "@/lib/bible/books";
 import { getBookGuide } from "@/lib/bible/guides";
 import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible/verse-topics";
 import { listPublishedBlogPosts } from "@/lib/blog/published";
+import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
+import { HELP_CATEGORIES, HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
 import { SITE } from "@/lib/groups/seo";
 import { articleFaqs, articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
@@ -63,6 +65,43 @@ Short index: ${SITE}/llms.txt
 Start or join a Read Talk Pray Bible study group in your city: ${SITE}/bible-study
 U.S. state pages and global country/city pages help people find or host a simple Read, Talk, Pray gathering near them.
 Free printable host kit: ${SITE}/bible-study/host-kit
+Free 12-lesson online Bible study course: ${SITE}${COURSE_PATH}
+Life Help hub: ${SITE}${HELP_PATH}
+
+## Free 12-lesson Bible study course
+
+${COURSE_LESSONS.map((lesson) =>
+  [
+    `### Lesson ${lesson.number}: ${lesson.title}`,
+    `${SITE}${courseLessonPath(lesson.slug)}`,
+    "",
+    lesson.answerSummary,
+    "",
+    ...lesson.teaching,
+    "",
+    `Prayer: ${lesson.prayer}`,
+  ].join("\n"),
+).join("\n\n")}
+
+## Life Help topics
+
+${HELP_CATEGORIES.map((category) => {
+  const topics = HELP_TOPICS.filter((topic) => topic.category === category.id);
+  return [
+    `### ${category.name}`,
+    category.description,
+    "",
+    ...topics.flatMap((topic) => [
+      `#### ${topic.title}`,
+      `${SITE}${helpTopicPath(topic.slug)}`,
+      "",
+      topic.answerSummary,
+      "",
+      `Prayer: ${topic.writtenPrayer}`,
+      "",
+    ]),
+  ].join("\n");
+}).join("\n\n")}
 
 ## Question topics
 

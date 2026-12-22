@@ -61,6 +61,8 @@ export default function BibleStudyHubPage() {
     ...states.map((state) => ({ name: state.name, path: statePath(state.slug) })),
     ...countries.map((country) => ({ name: country.name, path: worldCountryPath(country.slug) })),
     { name: "Free Host Kit", path: "/bible-study/host-kit" },
+    { name: "Free 12-Lesson Bible Study Course", path: "/bible-study/course" },
+    { name: "Life Help", path: "/help" },
   ]);
 
   return (
@@ -97,6 +99,29 @@ export default function BibleStudyHubPage() {
 
         <div className="mx-auto max-w-[1100px] px-5 py-14 sm:py-16">
           <JordanHostCard />
+
+          <section className="mt-16 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
+              <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">FREE ONLINE COURSE</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">12-Lesson Bible Study Course</h2>
+              <p className="mt-2 text-base leading-7 text-[#52627a]">
+                Self-paced lessons with Scripture, discussion questions, and prayer—no sign-up required. About 10–15 minutes each.
+              </p>
+              <Link href="/bible-study/course" className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+                Start the free course
+              </Link>
+            </div>
+            <div className="rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
+              <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">LIFE HELP</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Biblical Help for Real Life</h2>
+              <p className="mt-2 text-base leading-7 text-[#52627a]">
+                Short guides for anxiety, grief, marriage, doubt, and more—with key verses, Read · Talk · Pray steps, and a prayer.
+              </p>
+              <Link href="/help" className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white">
+                Explore Life Help
+              </Link>
+            </div>
+          </section>
 
           <section className="mt-16 rounded-[32px] border border-[#d5deea] bg-gradient-to-br from-[#f4f8ff] via-white to-[#eef6ff] p-6 sm:p-8">
             <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">FREE PRINTABLE</p>

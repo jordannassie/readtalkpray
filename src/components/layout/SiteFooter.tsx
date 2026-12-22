@@ -7,7 +7,9 @@ import { APP_STORE_BADGE, APP_STORE_URL, GOOGLE_PLAY_BADGE, PLAY_STORE_URL, isEx
 const NAV = [
   { href: "/#groups", label: "Groups" },
   { href: "/bible-study", label: "Bible Study Cities" },
+  { href: "/bible-study/course", label: "Free Bible Course" },
   { href: "/bible-study/host-kit", label: "Free Host Kit" },
+  { href: "/help", label: "Life Help" },
   { href: "/app/start", label: "Start a Group" },
   { href: "/#how", label: "How It Works" },
   { href: "/christianity", label: "Christianity" },
