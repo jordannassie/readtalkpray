@@ -9,6 +9,10 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# The generator reads blog posts from disk to avoid duplicate slugs.
+[functions."content-generate-background"]
+  included_files = ["content/blog/**"]
+
 [[headers]]
   for = "/app"
   [headers.values]

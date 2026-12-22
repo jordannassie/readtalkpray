@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
+  // IndexNow only accepts URLs under the key file's directory, so the key is served from the site root.
+  async rewrites() {
+    const key = process.env.INDEXNOW_KEY?.trim();
+    return key && /^[a-zA-Z0-9-]{8,128}$/.test(key) ? [{ source: `/${key}.txt`, destination: "/api/indexnow/verify" }] : [];
+  },
   images: {
     remotePatterns: [
       {
