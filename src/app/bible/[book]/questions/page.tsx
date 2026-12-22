@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleShareLayout, ArticleShareRail } from "@/components/article/ArticleShareRail";
 import { BibleCta } from "@/components/bible/BibleCta";
 import { Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { StudyBookWithGroupCta } from "@/components/bible/StudyBookWithGroupCta";
@@ -11,7 +12,7 @@ import { BOOKS, getBook } from "@/lib/bible/books";
 import { bookQuestionsPath, getBookQuestionHub } from "@/lib/bible/book-questions";
 import { chapterLabel, publicBibleHref } from "@/lib/bible/chapter";
 import { VERSE_TOPICS, getVerseTopic, verseTopicPath } from "@/lib/bible/verse-topics";
-import { publicMetadata } from "@/lib/groups/seo";
+import { SITE, publicMetadata } from "@/lib/groups/seo";
 import { breadcrumbJsonLd, collectionPageJsonLd, faqPageJsonLd, jsonLdGraph, jsonLdScript } from "@/lib/seo/jsonld";
 
 type PageProps = { params: Promise<{ book: string }> };
@@ -69,11 +70,15 @@ export default async function BibleBookQuestionsPage({ params }: PageProps) {
     breadcrumbJsonLd(crumbs),
   );
 
+  const shareUrl = `${SITE}${path}`;
+  const shareTitle = `Questions About ${book.name}`;
+
   return (
     <div className="min-h-screen bg-white text-[#142033]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }} />
       <SiteHeader activeHref="/bible" />
-      <main className="mx-auto max-w-3xl px-5 py-10 sm:py-12">
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:py-12 lg:max-w-[52rem]">
+        <ArticleShareLayout url={shareUrl} title={shareTitle}>
         <Breadcrumbs crumbs={crumbs} />
         <p className="mt-6 text-sm font-semibold text-[#1976F3]">
           {book.testament === "old" ? "Old Testament" : "New Testament"} · Q&A
@@ -82,6 +87,9 @@ export default async function BibleBookQuestionsPage({ params }: PageProps) {
           Questions About {book.name}
         </h1>
         <p className="mt-4 text-lg leading-8 text-[#334155]">{hub.coreMessage}</p>
+        <div className="mt-5 lg:hidden">
+          <ArticleShareRail url={shareUrl} title={shareTitle} layout="horizontal" />
+        </div>
 
         <section aria-labelledby="overview" className="mt-10">
           <h2 id="overview" className="text-2xl font-semibold tracking-tight">
@@ -211,6 +219,7 @@ export default async function BibleBookQuestionsPage({ params }: PageProps) {
 
         <StudyBookWithGroupCta bookName={book.name} />
         <BibleCta />
+        </ArticleShareLayout>
       </main>
       <SiteFooter />
     </div>

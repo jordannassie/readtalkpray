@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleShareLayout, ArticleShareRail } from "@/components/article/ArticleShareRail";
 import { BibleCta } from "@/components/bible/BibleCta";
 import { Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { StartBibleStudyBanner } from "@/components/bible-study/StartBibleStudyBanner";
@@ -9,7 +10,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { loadTopicVerses } from "@/lib/bible/verse-text";
 import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, getVerseTopic, verseTopicPath } from "@/lib/bible/verse-topics";
 import { getArticle } from "@/lib/christianity/articles";
-import { publicMetadata } from "@/lib/groups/seo";
+import { SITE, publicMetadata } from "@/lib/groups/seo";
 import { articlePath } from "@/lib/seo/content";
 import { breadcrumbJsonLd, collectionPageJsonLd, faqPageJsonLd, jsonLdGraph, jsonLdScript } from "@/lib/seo/jsonld";
 import { getTopicHub, topicPath } from "@/lib/seo/topics";
@@ -65,13 +66,19 @@ export default async function BibleVerseTopicPage({ params }: PageProps) {
     breadcrumbJsonLd(crumbs),
   );
 
+  const shareUrl = `${SITE}${path}`;
+
   return (
     <div className="min-h-screen bg-white text-[#142033]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }} />
       <SiteHeader activeHref="/bible" />
-      <main className="mx-auto max-w-3xl px-5 py-10 sm:py-12">
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:py-12 lg:max-w-[52rem]">
+        <ArticleShareLayout url={shareUrl} title={hub.title}>
         <Breadcrumbs crumbs={crumbs} />
         <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl">{hub.title}</h1>
+        <div className="mt-5 lg:hidden">
+          <ArticleShareRail url={shareUrl} title={hub.title} layout="horizontal" />
+        </div>
         <section aria-labelledby="direct-answer" className="mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6">
           <h2 id="direct-answer" className="text-sm font-semibold tracking-wide text-[#1565d8]">
             What does the Bible say about {hub.name.toLowerCase()}?
@@ -180,6 +187,7 @@ export default async function BibleVerseTopicPage({ params }: PageProps) {
 
         <StartBibleStudyBanner source="verse_topic" />
         <BibleCta />
+        </ArticleShareLayout>
       </main>
       <SiteFooter />
     </div>
