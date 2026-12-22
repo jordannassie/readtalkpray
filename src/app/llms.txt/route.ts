@@ -1,3 +1,4 @@
+import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible/verse-topics";
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { FEATURED } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
@@ -10,6 +11,7 @@ export const revalidate = 3600;
 export async function GET() {
   const posts = await listPublishedBlogPosts();
   const articles = await publishedChristianityArticles();
+  const esArticles = await publishedChristianityArticles("es");
   const flagshipSlugs = new Set<string>([...FEATURED, ...QUESTION_CARDS].map((card) => card.slug));
   const flagship = articles.filter((article) => flagshipSlugs.has(article.slug));
   const text = `# Read Talk Pray
@@ -27,7 +29,9 @@ The site has three public libraries: short, Bible-based answers to questions abo
 - [Statement of faith](${SITE}/statement-of-faith)
 - [Leader commitments](${SITE}/leader-commitments)
 - [Questions about Christianity](${SITE}/christianity)
+- [Preguntas sobre el cristianismo (Español)](${SITE}/es/christianity)
 - [Bible](${SITE}/bible): all 66 books, World English Bible (public domain)
+- [Bible verses by topic](${SITE}${VERSE_TOPICS_HUB_PATH})
 - [Blog](${SITE}/blog): guides to start, lead, and find a Bible study
 
 ## Question topics
@@ -41,11 +45,17 @@ ${TOPIC_HUBS.map((hub) => `- [${hub.name}](${SITE}${topicPath(hub.slug)}): ${hub
 - [Acts](${SITE}/bible/acts)
 - [Romans](${SITE}/bible/romans)
 
+## Bible verses about topics
+${VERSE_TOPICS.map((topic) => `- [${topic.title}](${SITE}${verseTopicPath(topic.slug)}): ${topic.answerSummary}`).join("\n")}
+
 ## Short answers to common questions
 ${flagship.map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)}): ${directAnswer(article)}`).join("\n")}
 
 ## All questions about Christianity
 ${articles.map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)})`).join("\n")}
+
+## Preguntas en español
+${esArticles.map((article) => `- [${article.title}](${SITE}${articlePath(article.slug, "es")})`).join("\n")}
 
 ## Blog posts
 ${posts.map((post) => `- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`).join("\n")}

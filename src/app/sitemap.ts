@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BOOKS } from "@/lib/bible/books";
+import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible/verse-topics";
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { listApprovedGroups } from "@/lib/groups/queries";
 import { SITE } from "@/lib/groups/seo";
@@ -8,7 +9,20 @@ import { CONTENT_DATE, articleLastModified, articlePath, articlesForTopic, publi
 import { absoluteUrl } from "@/lib/seo/jsonld";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
 
-const PAGES = ["/", "/why", "/christianity", "/blog", "/bible", "/privacy", "/terms", "/statement-of-faith", "/leader-commitments", "/fund"];
+const PAGES = [
+  "/",
+  "/why",
+  "/christianity",
+  "/es/christianity",
+  "/blog",
+  "/bible",
+  VERSE_TOPICS_HUB_PATH,
+  "/privacy",
+  "/terms",
+  "/statement-of-faith",
+  "/leader-commitments",
+  "/fund",
+];
 
 const latest = (dates: string[]) => dates.reduce((max, date) => (date > max ? date : max), "") || CONTENT_DATE;
 
@@ -18,9 +32,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const groups = await listApprovedGroups().catch(() => []);
   const posts = (await listPublishedBlogPosts()).map((post) => ({ path: `/blog/${post.slug}`, date: post.dateModified ?? post.date }));
   const articles = await publishedChristianityArticles();
+  const esArticles = await publishedChristianityArticles("es");
   const pageDates: Record<string, string> = {
     "/blog": latest(posts.map((post) => post.date)),
     "/christianity": latest(articles.map(articleLastModified)),
+    "/es/christianity": latest(esArticles.map(articleLastModified)),
   };
   const entry = (path: string, lastModified = CONTENT_DATE) => ({ url: absoluteUrl(path), lastModified });
 
@@ -28,7 +44,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...PAGES.map((path) => entry(path, pageDates[path])),
     ...posts.map((post) => entry(post.path, post.date)),
     ...articles.map((article) => entry(articlePath(article.slug), articleLastModified(article))),
+    ...esArticles.map((article) => entry(articlePath(article.slug, "es"), articleLastModified(article))),
     ...TOPIC_HUBS.map((hub) => entry(topicPath(hub.slug), latest(articlesForTopic(hub, articles).map(articleLastModified)))),
+    ...TOPIC_HUBS.map((hub) => entry(topicPath(hub.slug, "es"), latest(articlesForTopic(hub, esArticles).map(articleLastModified)))),
+    ...VERSE_TOPICS.map((topic) => entry(verseTopicPath(topic.slug))),
     ...BOOKS.flatMap((book) => [
       entry(`/bible/${book.slug}`),
       ...Array.from({ length: book.chapterCount }, (_, index) => entry(`/bible/${book.slug}/${index + 1}`)),

@@ -59,8 +59,8 @@ export function articleLastModified(article: SeoArticle) {
   return article.updatedAt ?? article.publishedAt ?? CONTENT_DATE;
 }
 
-export function articlePath(slug: string) {
-  return `/christianity/${slug}`;
+export function articlePath(slug: string, locale: "en" | "es" = "en") {
+  return locale === "es" ? `/es/christianity/${slug}` : `/christianity/${slug}`;
 }
 
 export function articlesForTopic(hub: TopicHub, articles: SeoArticle[] = liveArticles()) {
@@ -92,8 +92,8 @@ export function seoArticleFromContent(article: ContentArticle): SeoArticle {
   };
 }
 
-export async function publishedChristianityArticles(): Promise<SeoArticle[]> {
-  const published = await getPublishedArticles();
+export async function publishedChristianityArticles(locale: "en" | "es" = "en"): Promise<SeoArticle[]> {
+  const published = await getPublishedArticles({ locale });
   return published
     .filter((article) => !REDIRECTS.has(article.slug))
     .map(seoArticleFromContent);

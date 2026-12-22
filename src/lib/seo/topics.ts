@@ -95,8 +95,8 @@ export const TOPIC_HUBS: TopicHub[] = [
   },
 ];
 
-export function topicPath(slug: string) {
-  return `/christianity/topics/${slug}`;
+export function topicPath(slug: string, locale: "en" | "es" = "en") {
+  return locale === "es" ? `/es/christianity/topics/${slug}` : `/christianity/topics/${slug}`;
 }
 
 export function getTopicHub(slug: string) {

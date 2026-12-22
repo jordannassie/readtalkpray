@@ -9,9 +9,11 @@ import { ARTICLES, scriptureHref } from "@/lib/christianity/articles";
 import { getPublishedArticle } from "@/lib/content/store";
 import { SITE } from "@/lib/groups/seo";
 import { articleFaqs, articlePath, directAnswer, publishedChristianityArticles, redirectTarget, seoArticleFromContent } from "@/lib/seo/content";
+import { withHreflang } from "@/lib/seo/hreflang";
 import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd, jsonLdGraph, jsonLdScript, qaPageJsonLd } from "@/lib/seo/jsonld";
 import { OG_SIZE, ogImageUrl } from "@/lib/seo/og";
 import { getTopicHub, topicPath } from "@/lib/seo/topics";
+import { LanguageSwitcher } from "@/components/christianity/LanguageSwitcher";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -27,11 +29,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const row = await getPublishedArticle(slug);
   if (!row) return {};
   const article = seoArticleFromContent(row);
-  const url = `${SITE}${articlePath(article.slug)}`;
+  const path = articlePath(article.slug);
+  const url = `${SITE}${path}`;
   const description = directAnswer(article);
   const custom = article.image;
   const image = custom ? { url: custom, alt: article.title } : { url: ogImageUrl(article.title, article.topic), ...OG_SIZE, alt: article.title };
-  return {
+  const esExists = Boolean(await getPublishedArticle(slug, { locale: "es" }));
+  const base: Metadata = {
     title: `${article.title} · Read Talk Pray`,
     description,
     alternates: { canonical: url },
@@ -47,6 +51,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: { card: "summary_large_image", title: article.title, description, images: [image.url] },
   };
+  return esExists ? withHreflang(base, { en: path, es: articlePath(slug, "es") }) : base;
 }
 
 export default async function ChristianityArticlePage({ params }: PageProps) {
@@ -68,6 +73,7 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
     .filter((item) => item.slug !== article.slug && !redirectTarget(item.slug))
     .sort((a, b) => Number(b.topicSlug === article.topicSlug) - Number(a.topicSlug === article.topicSlug))
     .slice(0, 3);
+  const esExists = Boolean(await getPublishedArticle(slug, { locale: "es" }));
   const body = [article.intro, ...(article.sections ?? []).flatMap((section) => [section.heading, ...section.paragraphs]), ...(article.paragraphs ?? [])].join(" ");
 
   const schema = jsonLdGraph(
@@ -97,17 +103,20 @@ export default async function ChristianityArticlePage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }} />
       <SiteHeader activeHref="/christianity" />
       <main className="mx-auto max-w-3xl px-5 py-12">
-        <nav aria-label="Breadcrumb" className="text-sm font-semibold text-[#1976F3]">
-          <Link href="/" className="hover:underline">Home</Link>
-          <span className="mx-2 text-[#98a2b3]">/</span>
-          <Link href="/christianity" className="hover:underline">Christianity</Link>
-          {hub ? (
-            <>
-              <span className="mx-2 text-[#98a2b3]">/</span>
-              <Link href={topicPath(hub.slug)} className="hover:underline">{hub.name}</Link>
-            </>
-          ) : null}
-        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="text-sm font-semibold text-[#1976F3]">
+            <Link href="/" className="hover:underline">Home</Link>
+            <span className="mx-2 text-[#98a2b3]">/</span>
+            <Link href="/christianity" className="hover:underline">Christianity</Link>
+            {hub ? (
+              <>
+                <span className="mx-2 text-[#98a2b3]">/</span>
+                <Link href={topicPath(hub.slug)} className="hover:underline">{hub.name}</Link>
+              </>
+            ) : null}
+          </nav>
+          {esExists ? <LanguageSwitcher current="en" enHref={path} esHref={articlePath(slug, "es")} /> : null}
+        </div>
         <h1 className="mt-5 text-4xl font-semibold tracking-tight">{article.title}</h1>
         <p className="mt-3 text-sm text-[#52627a]">
           By {author}

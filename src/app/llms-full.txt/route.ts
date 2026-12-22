@@ -1,5 +1,6 @@
 import { BOOKS } from "@/lib/bible/books";
 import { getBookGuide } from "@/lib/bible/guides";
+import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible/verse-topics";
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { SITE } from "@/lib/groups/seo";
 import { articleFaqs, articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
@@ -26,6 +27,7 @@ function bibleSection() {
 
 export async function GET() {
   const articles = await publishedChristianityArticles();
+  const esArticles = await publishedChristianityArticles("es");
   const topics = TOPIC_HUBS.map((hub) => {
     const items = articlesForTopic(hub, articles).map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)})`);
     return [`### ${hub.name}`, `${SITE}${topicPath(hub.slug)}`, "", hub.description, ...(items.length ? ["", ...items] : [])].join("\n");
@@ -38,6 +40,16 @@ export async function GET() {
     for (const faq of articleFaqs(article)) lines.push("", `Q: ${faq.question}`, `A: ${faq.answer}`);
     return lines.join("\n");
   });
+  const esAnswers = esArticles.map((article) => {
+    const answer = directAnswer(article);
+    const lines = [`### ${article.title}`, `${SITE}${articlePath(article.slug, "es")}`, "", answer];
+    if (article.intro !== answer) lines.push("", article.intro);
+    for (const faq of articleFaqs(article)) lines.push("", `P: ${faq.question}`, `R: ${faq.answer}`);
+    return lines.join("\n");
+  });
+  const verseTopics = VERSE_TOPICS.map((topic) =>
+    [`### ${topic.title}`, `${SITE}${verseTopicPath(topic.slug)}`, "", topic.answerSummary].join("\n"),
+  );
   const posts = (await listPublishedBlogPosts()).map((post) => `- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`);
 
   const text = `# Read Talk Pray: full text index
@@ -53,6 +65,16 @@ ${topics.join("\n\n")}
 ## Answers to questions about Christianity
 
 ${answers.join("\n\n")}
+
+## Preguntas en español
+
+${esAnswers.join("\n\n")}
+
+## Bible verses by topic
+
+Index: ${SITE}${VERSE_TOPICS_HUB_PATH}
+
+${verseTopics.join("\n\n")}
 
 ## Bible
 

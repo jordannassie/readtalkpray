@@ -54,6 +54,17 @@ export default function BibleHubPage() {
           </p>
         </div>
 
+        <section className="mt-12" aria-labelledby="verse-topics">
+          <h2 id="verse-topics" className="text-2xl font-semibold tracking-tight">Bible verses by topic</h2>
+          <p className="mt-2 max-w-3xl text-base leading-7 text-[#52627a]">
+            Looking for verses about anxiety, hope, forgiveness, prayer, or other common searches?{" "}
+            <Link href="/bible/verses" className="font-semibold text-[#1976F3] hover:underline">
+              Browse Bible verses by topic
+            </Link>
+            .
+          </p>
+        </section>
+
         <section className="mt-12" aria-labelledby="study-guides">
           <h2 id="study-guides" className="text-2xl font-semibold tracking-tight">Study guides</h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

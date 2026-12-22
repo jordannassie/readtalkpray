@@ -46,7 +46,7 @@ export async function publishArticle(
     .eq("slug", slug)
     .eq("locale", locale);
 
-  const article = { slug, contentType: row.content_type, topicSlug: row.topic_slug };
+  const article = { slug, contentType: row.content_type, topicSlug: row.topic_slug, locale };
   const path = articlePath(article);
   const url = `${SITE}${path}`;
   let warning: string | undefined;
