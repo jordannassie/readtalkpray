@@ -1,17 +1,20 @@
-/** Finish the ~60-article English burst once at least this many EN articles are published. */
-export const ENGLISH_BURST_TARGET = 67;
+/** Ramp English publishing until at least this many EN articles are published in the DB. */
+export const ENGLISH_BURST_TARGET = 10_000;
 /** Steady-state gap ≈ 16 English articles/day (24h / 16 ≈ 90m; 85m keeps a small buffer). */
 export const ENGLISH_STEADY_GAP_MS = 85 * 60 * 1000;
 
 export type ScheduledEnglishPlan = {
   mode: "burst" | "steady" | "noop";
-  articlesToRun: 0 | 1 | 2;
+  articlesToRun: 0 | 1;
   publishedEn: number;
   lastPublishedAt: string | null;
   reason: string;
 };
 
-/** Decide burst (≤2), steady (1 if ≥85m since last publish), or noop. Pure — safe for unit tests. */
+/**
+ * Decide burst (1/tick ≈ 96/day while under 10k), steady (1 if ≥85m since last publish ≈ 16/day), or noop.
+ * Pure — safe for unit tests. Cron fires every 15 minutes (96 ticks/day); one article per tick avoids timeouts.
+ */
 export function planScheduledEnglishRun(
   publishedEn: number,
   lastPublishedAt: string | null,
@@ -20,10 +23,10 @@ export function planScheduledEnglishRun(
   if (publishedEn < ENGLISH_BURST_TARGET) {
     return {
       mode: "burst",
-      articlesToRun: 2,
+      articlesToRun: 1,
       publishedEn,
       lastPublishedAt,
-      reason: `Burst mode: published_en=${publishedEn} < ${ENGLISH_BURST_TARGET}; run up to 2 English articles.`,
+      reason: `Burst mode: published_en=${publishedEn} < ${ENGLISH_BURST_TARGET}; run 1 English article.`,
     };
   }
 

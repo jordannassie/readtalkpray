@@ -2,7 +2,7 @@ import type { Config, Context } from "@netlify/functions";
 import { SECRET_HEADER } from "../../src/lib/content/secret";
 
 // Scheduled functions stop after 30 seconds, so the API route hands the work to content-generate-background.
-// That background worker plans English burst vs steady-state and generates 0–2 articles per run.
+// That background worker plans English burst vs steady-state and generates 0–1 articles per run.
 export default async (_request: Request, context: Context) => {
   const secret = Netlify.env.get("GENERATION_SECRET");
   const site = context.site?.url || Netlify.env.get("URL");
@@ -18,7 +18,7 @@ export default async (_request: Request, context: Context) => {
   console.log(`content-generate: ${response.status} ${await response.text()}`);
 };
 
-// Every 15 minutes, English-only. Burst: up to 2/run until 67 published EN articles.
+// Every 15 minutes, English-only. Burst: 1/run until 10_000 published EN articles (~96/day).
 // Steady-state: 1/run when the last EN publish is ≥85 minutes old (≈16/day).
 export const config: Config = {
   schedule: "*/15 * * * *",

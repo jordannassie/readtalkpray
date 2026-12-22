@@ -60,9 +60,11 @@ export async function getPublishedEnglishStats(
 }
 
 /**
- * Netlify cron entrypoint: English-only generation with burst then 16/day steady-state.
+ * Netlify cron entrypoint: English-only generation.
+ * Burst: 1 article per 15-minute tick (~96/day) while published_en < 10_000.
+ * Steady-state: 1 every ≥85 minutes (~16/day) once the target is met.
  * Respects auto_publish inside generateContent (pending vs published).
- * Each article uses a bounded budget so two burst runs stay inside the 15-minute background limit.
+ * One article per run keeps each tick inside the 15-minute background limit.
  */
 export async function runScheduledEnglishGeneration(
   options: Pick<GenerateOptions, "revalidate"> & { budgetMsPerArticle?: number },
@@ -81,9 +83,8 @@ export async function runScheduledEnglishGeneration(
     return { ok: true, plan, results: [] };
   }
 
-  // Burst: 2 × ~6.5 min. Steady: 1 × ~12 min. Keeps headroom under the 15-minute background limit.
-  const budgetMsPerArticle =
-    options.budgetMsPerArticle ?? (plan.articlesToRun === 2 ? 6.5 * 60_000 : 12 * 60_000);
+  // Single article per tick: ~12 min budget with headroom under the 15-minute background limit.
+  const budgetMsPerArticle = options.budgetMsPerArticle ?? 12 * 60_000;
   const results: GenerateResult[] = [];
 
   for (let i = 0; i < plan.articlesToRun; i += 1) {
@@ -93,7 +94,6 @@ export async function runScheduledEnglishGeneration(
       revalidate: options.revalidate,
     });
     results.push(result);
-    // Stop early on empty queue or hard failures so we do not burn the second slot uselessly.
     if (!result.ok && (result.code === "empty_queue" || result.code === "not_configured" || result.code === "database")) {
       break;
     }
