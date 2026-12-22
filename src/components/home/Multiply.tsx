@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { GRAIN_BACKGROUND } from "@/lib/demo/data";
 
 const GRAPHIC =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/background/Readtalk%20circle.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/background/Readtalk%20circle.png";
 
 export function Multiply() {
   return (

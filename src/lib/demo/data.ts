@@ -7,10 +7,10 @@ export const HERO_VIDEO = "/video/read.mp4";
 export const HERO_VIDEO_POSTER = "/video/read-poster.jpg";
 
 export const GROUP_GUIDE_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/book/boook3.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/book/boook3.png";
 
 export const GROUP_GUIDE_PDF =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/book/Read_Talk_Pray_Start_a_Bible_Group_Guide_white_cover.pdf";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/book/Read_Talk_Pray_Start_a_Bible_Group_Guide_white_cover.pdf";
 
 export const DEMO_USER = {
   name: "Jordan",
@@ -44,7 +44,7 @@ export const HOW_IT_WORKS = [
 ] as const;
 
 export const HOW_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/How.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/How.png";
 
 export const TWELVE_WEEKS = [
   {
@@ -267,30 +267,30 @@ export const STORIES = [
 ] as const;
 
 export const STAR_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/the-star_entertainment-district_00009.jpg";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/the-star_entertainment-district_00009.jpg";
 
 export const STAR_VISIT_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/e8dc9c51-ddad-4215-85fb-2bd0f7fe5a00.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/e8dc9c51-ddad-4215-85fb-2bd0f7fe5a00.png";
 
 export const OMNI_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/Omni.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/Omni.png";
 
 export const START_WITH_TWO_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/2.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/2.png";
 
 export const GATHERING_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/8299d76d-4aff-4190-8b61-f21b24a8d5fc.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/8299d76d-4aff-4190-8b61-f21b24a8d5fc.png";
 
 export const SEE_DO_SEND_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/Sending2/logos/Bible2.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/Sending2/logos/Bible2.png";
 
 export const ONE_BILLION_LOGO =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/Sending2/logos/1Blogo.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/Sending2/logos/1Blogo.png";
 
 export const ONE_BILLION_URL = "https://1Billion.org";
 
 export const BOOK_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/Sending2/logos/book2.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/Sending2/logos/book2.png";
 
 export const BOOK_AMAZON_URL =
   "https://www.amazon.com/Sending-Church-Movement-Saved-Trained/dp/B0HLRTWFMS";
@@ -298,19 +298,19 @@ export const BOOK_AMAZON_URL =
 export const BIBLE_AMAZON_URL = "https://www.amazon.com/dp/0310445892?ref=emc_s_m_5_i_atc";
 
 export const BOOK_AMAZON_LOGO =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/Book/Amazon-Logo-White-PNG-Image.png";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/Book/Amazon-Logo-White-PNG-Image.png";
 
 export const CHURCH_GUIDE_IMAGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/Book/Groupme.jpg";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/Book/Groupme.jpg";
 
 export const PASTORS = {
   jordanImage:
-    "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/Jordan/Jordan2.png",
+    "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/Jordan/Jordan2.png",
   susieImage:
-    "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/Jordan/Susie2.png",
+    "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/Jordan/Susie2.png",
   giveUrl: "https://give.tithe.ly/?formId=d5d258dc-6865-11ee-90fc-1260ab546d11",
   tithelyLogo:
-    "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/61fbe41d8e639d18d7c516b7_be57441f903d5eb3a34d0c9563110b0d_Logomark.svg",
+    "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/61fbe41d8e639d18d7c516b7_be57441f903d5eb3a34d0c9563110b0d_Logomark.svg",
   address: "11 Cowboys Way, Frisco, TX 75034",
   phone: "949-331-6367",
   phoneHref: "tel:9493316367",

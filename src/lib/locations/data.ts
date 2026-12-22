@@ -16,7 +16,7 @@ export const FRISCO_LOCATION: SendingLocation = {
   leader_name: "Jordan Nassie",
   leader_title: "Pastor & Co-founder",
   leader_photo_url:
-    "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/images/Jordan/Jordan2.png",
+    "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/Jordan/Jordan2.png",
   status: "active",
   training_day: "Sunday",
   training_start_time: "8:00 AM",

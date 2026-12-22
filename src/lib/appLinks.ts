@@ -5,9 +5,9 @@ export const APP_STORE_URL = "/app";
 export const PLAY_STORE_URL = "/app";
 
 export const APP_STORE_BADGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/app%20store/app-store.svg";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/app%20store/app-store.svg";
 export const GOOGLE_PLAY_BADGE =
-  "https://eeeprmtermreavivzswn.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/app%20store/google-play.svg";
+  "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/app%20store/google-play.svg";
 
 export const APP_TAGLINE = "Read the Bible. Talk about it. Pray together.";
 
