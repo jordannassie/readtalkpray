@@ -38,14 +38,13 @@ const REQUIRED = [
 
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
-test("VERSE_TOPICS has the 30 required hubs", () => {
-  assert.equal(VERSE_TOPICS.length, 30);
-  assert.deepEqual(
-    VERSE_TOPICS.map((topic) => topic.slug),
-    [...REQUIRED],
-  );
+test("VERSE_TOPICS includes the original 30 hubs and expands to 200+", () => {
+  assert.ok(VERSE_TOPICS.length >= 200, `expected ≥200 topics, got ${VERSE_TOPICS.length}`);
+  const slugs = new Set(VERSE_TOPICS.map((topic) => topic.slug));
+  for (const slug of REQUIRED) assert.ok(slugs.has(slug), slug);
   assert.equal(getVerseTopic("anxiety")?.title, "Bible Verses About Anxiety");
   assert.equal(verseTopicPath("hope"), "/bible/verses/hope");
+  assert.equal(new Set(VERSE_TOPICS.map((t) => t.slug)).size, VERSE_TOPICS.length, "duplicate slugs");
 });
 
 test("each topic has curated verses and a 40–60 word answer", () => {

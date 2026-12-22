@@ -47,6 +47,9 @@ ${TOPIC_HUBS.map((hub) => `- [${hub.name}](${SITE}${topicPath(hub.slug)}): ${hub
 - [Acts](${SITE}/bible/acts)
 - [Romans](${SITE}/bible/romans)
 
+## Bible book Q&A hubs
+Every book of the Bible has a questions page with overview, FAQs, key chapters, and group-study links (for example [Questions About John](${SITE}/bible/john/questions), [Questions About Genesis](${SITE}/bible/genesis/questions), [Questions About Romans](${SITE}/bible/romans/questions), [Questions About Revelation](${SITE}/bible/revelation/questions)). Pattern: ${SITE}/bible/{book}/questions
+
 ## Bible verses about topics
 ${VERSE_TOPICS.map((topic) => `- [${topic.title}](${SITE}${verseTopicPath(topic.slug)}): ${topic.answerSummary}`).join("\n")}
 

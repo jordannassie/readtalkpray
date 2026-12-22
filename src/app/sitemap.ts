@@ -62,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...VERSE_TOPICS.map((topic) => entry(verseTopicPath(topic.slug))),
     ...BOOKS.flatMap((book) => [
       entry(`/bible/${book.slug}`),
+      entry(`/bible/${book.slug}/questions`),
       ...Array.from({ length: book.chapterCount }, (_, index) => entry(`/bible/${book.slug}/${index + 1}`)),
     ]),
     ...listStates().map((state) => entry(statePath(state.slug))),
