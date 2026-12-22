@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       { source: "/start", destination: "/app/start", permanent: false },
       { source: "/start-a-church", destination: "/app/start", permanent: false },
       { source: "/my-church", destination: "/app", permanent: false },
+      { source: "/blog", destination: "/christianity", permanent: true },
+      { source: "/blog/", destination: "/christianity", permanent: true },
       { source: "/christianity/does-god-hear-prayer", destination: "/christianity/does-god-hear-my-prayers", permanent: true },
     ];
   },

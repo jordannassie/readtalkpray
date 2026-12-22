@@ -25,7 +25,7 @@ export function articleRevalidatePaths(article: {
 }) {
   const locale = article.locale ?? DEFAULT_LOCALE;
   const paths = [articlePath(article), "/sitemap.xml", "/llms.txt", "/llms-full.txt"];
-  if (article.contentType === "blog") paths.push("/blog", "/feed.xml");
+  if (article.contentType === "blog") paths.push("/christianity", "/feed.xml");
   else {
     paths.push(christianityHubPath(locale));
     if (locale !== DEFAULT_LOCALE) paths.push("/christianity");

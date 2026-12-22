@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   return (
     <>
-      <SiteHeader activeHref="/blog" />
+      <SiteHeader activeHref="/christianity" />
       <main className="bg-white">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(postJsonLd(post)) }} />
         <article className="mx-auto max-w-[760px] px-5 pb-16 pt-10 sm:pt-14 lg:max-w-[860px]">
@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <nav aria-label="Breadcrumb" className="text-sm text-[#666]">
               <Link href="/" className="hover:text-[#1976F3]">Home</Link>
               <span className="mx-2">/</span>
-              <Link href="/blog" className="hover:text-[#1976F3]">Blog</Link>
+              <Link href="/christianity" className="hover:text-[#1976F3]">Christianity</Link>
             </nav>
             <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#1976F3]">{post.category}</p>
             <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#111] sm:text-5xl">{post.title}</h1>

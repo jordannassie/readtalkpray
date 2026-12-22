@@ -20,7 +20,7 @@ export async function GET() {
 
 Read Talk Pray helps people find a Bible group near them or start one with a few friends. Groups meet for about one hour, any day, anywhere: homes, coffee shops, workplaces, and campuses.
 
-The site has three public libraries: short, Bible-based answers to questions about Christianity, a free Bible reading section, and a blog about starting and leading a Bible study. Longer excerpts are in [llms-full.txt](${SITE}/llms-full.txt).
+The site has public libraries for short, Bible-based answers to questions about Christianity and free Bible reading, plus guides on starting and leading a Bible study. Longer excerpts are in [llms-full.txt](${SITE}/llms-full.txt).
 
 ## Key pages
 - [Home and group finder](${SITE}/): find a Bible group or start one
@@ -34,7 +34,6 @@ The site has three public libraries: short, Bible-based answers to questions abo
 - [Preguntas sobre el cristianismo (Español)](${SITE}/es/christianity)
 - [Bible](${SITE}/bible): all 66 books, World English Bible (public domain)
 - [Bible verses by topic](${SITE}${VERSE_TOPICS_HUB_PATH})
-- [Blog](${SITE}/blog): guides to start, lead, and find a Bible study
 
 ## Question topics
 ${TOPIC_HUBS.map((hub) => `- [${hub.name}](${SITE}${topicPath(hub.slug)}): ${hub.description}`).join("\n")}

@@ -28,7 +28,7 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Read Talk Pray Blog</title>
-    <link>${SITE}/blog</link>
+    <link>${SITE}/christianity</link>
     <description>${escapeXml(BLOG_DESCRIPTION)}</description>
     <language>en-us</language>
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
