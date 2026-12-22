@@ -214,15 +214,17 @@ async function checkSite(base) {
     else ok();
   }
   const cityPage = await get("/bible-study/texas/austin");
-  if (!/<h1[^>]*>Bible Study in Austin, TX/.test(cityPage.text)) fail("/bible-study/texas/austin is missing the city H1");
+  const cityHtml = cityPage.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/<h1[^>]*>Bible Study in Austin, TX/.test(cityHtml)) fail("/bible-study/texas/austin is missing the city H1");
   else ok();
-  if (!/"@type":"FAQPage"/.test(cityPage.text) || !/"@type":"BreadcrumbList"/.test(cityPage.text) || !/"@type":"HowTo"/.test(cityPage.text))
+  if (!/"@type":"FAQPage"/.test(cityHtml) || !/"@type":"BreadcrumbList"/.test(cityHtml) || !/"@type":"HowTo"/.test(cityHtml))
     fail("/bible-study/texas/austin is missing FAQPage, BreadcrumbList, or HowTo JSON-LD");
   else ok();
-  if (!/Ask Jordan for help/.test(cityPage.text)) fail("/bible-study/texas/austin is missing the Jordan host form");
+  if (!/Ask Jordan for help/.test(cityHtml)) fail("/bible-study/texas/austin is missing the Jordan host form");
   else ok();
   const hub = await get("/bible-study");
-  if (!/Start or Join a Bible Study Group in Your City/.test(hub.text)) fail("/bible-study is missing the hub H1");
+  const hubHtml = hub.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/Start or Join a Bible Study Group in Your City/.test(hubHtml)) fail("/bible-study is missing the hub H1");
   else ok();
   const llms = (await get("/llms.txt")).text;
   if (!/bible-study/.test(llms)) fail("llms.txt is missing the bible-study hub");
