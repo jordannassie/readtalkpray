@@ -4,6 +4,7 @@ import { FEATURED } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
 import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
 import { HELP_CATEGORIES, HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
+import { READING_PLANS, READING_PLANS_PATH, readingPlanPath } from "@/lib/reading-plans";
 import { SITE } from "@/lib/groups/seo";
 import { articlePath, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
@@ -30,6 +31,7 @@ The site has public libraries for short, Bible-based answers to questions about 
 - [Free 12-lesson online Bible study course](${SITE}${COURSE_PATH}): self-paced Read · Talk · Pray lessons, no sign-up
 - [Free Host Kit](${SITE}/bible-study/host-kit): printable 4-week Gospel of John host kit
 - [Life Help hub](${SITE}${HELP_PATH}): biblical help for anxiety, grief, marriage, purpose, and more
+- [Bible reading plans](${SITE}${READING_PLANS_PATH}): interactive daily plans with progress tracking
 - [Start a group](${SITE}/app/start): apply to lead a Read Talk Pray group
 - [Why Read Talk Pray](${SITE}/why)
 - [Statement of faith](${SITE}/statement-of-faith)
@@ -38,6 +40,8 @@ The site has public libraries for short, Bible-based answers to questions about 
 - [Preguntas sobre el cristianismo (Español)](${SITE}/es/christianity)
 - [Bible](${SITE}/bible): all 66 books, World English Bible (public domain)
 - [Bible verses by topic](${SITE}${VERSE_TOPICS_HUB_PATH})
+- [OpenAPI spec for agents](${SITE}/openapi.json)
+- [Public agent search](${SITE}/agent-search): read-only JSON search across Christianity, course, help, and reading plans
 
 ## Free Bible study course
 ${COURSE_LESSONS.map((lesson) => `- [Lesson ${lesson.number}: ${lesson.title}](${SITE}${courseLessonPath(lesson.slug)}): ${lesson.answerSummary}`).join("\n")}
@@ -48,11 +52,15 @@ ${HELP_CATEGORIES.map((category) => {
   return `### ${category.name}\n${topics.map((topic) => `- [${topic.title}](${SITE}${helpTopicPath(topic.slug)}): ${topic.answerSummary}`).join("\n")}`;
 }).join("\n\n")}
 
+## Bible reading plans
+${READING_PLANS.map((plan) => `- [${plan.title}](${SITE}${readingPlanPath(plan.slug)}): ${plan.answerSummary}`).join("\n")}
+
 ## Question topics
 ${TOPIC_HUBS.map((hub) => `- [${hub.name}](${SITE}${topicPath(hub.slug)}): ${hub.description}`).join("\n")}
 
 ## Bible
 - [Bible home](${SITE}/bible)
+- [Bible reading plans](${SITE}${READING_PLANS_PATH})
 - [Gospel of John](${SITE}/bible/john): the usual place for a new reader to start
 - [Genesis](${SITE}/bible/genesis)
 - [Psalms](${SITE}/bible/psalms)

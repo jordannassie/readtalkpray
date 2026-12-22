@@ -18,6 +18,8 @@ import {
 } from "@/lib/course";
 import { SITE, publicMetadata } from "@/lib/groups/seo";
 import {
+  SPEAKABLE_ANSWER_CLASS,
+  audioObjectJsonLd,
   breadcrumbJsonLd,
   faqPageJsonLd,
   jsonLdGraph,
@@ -56,6 +58,13 @@ export default async function CourseLessonPage({ params }: PageProps) {
   ];
   const shareUrl = `${SITE}${path}`;
 
+  const audio = audioObjectJsonLd({
+    name: `Listen to this lesson: ${lesson.title}`,
+    description: lesson.answerSummary,
+    path,
+    type: "course",
+    slug: lesson.slug,
+  });
   const schema = jsonLdGraph(
     learningResourceJsonLd({
       name: lesson.title,
@@ -64,7 +73,10 @@ export default async function CourseLessonPage({ params }: PageProps) {
       position: lesson.number,
       timeRequired: `PT${lesson.estimatedMinutes}M`,
       isPartOfPath: COURSE_PATH,
+      speakable: true,
+      audio,
     }),
+    audio,
     lesson.faqs.length > 0 && faqPageJsonLd(lesson.faqs),
     breadcrumbJsonLd([{ name: "Home", path: "/" }, ...crumbs]),
   );
@@ -85,7 +97,10 @@ export default async function CourseLessonPage({ params }: PageProps) {
           </div>
           <ArticleAudioPlayer key={lesson.slug} slug={lesson.slug} type="course" label="lesson" className="mt-6" />
 
-          <section aria-labelledby="short-answer" className="mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6">
+          <section
+            aria-labelledby="short-answer"
+            className={`mt-6 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6 ${SPEAKABLE_ANSWER_CLASS}`}
+          >
             <h2 id="short-answer" className="text-sm font-semibold tracking-wide text-[#1565d8]">
               Short answer
             </h2>

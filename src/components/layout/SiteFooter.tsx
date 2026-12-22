@@ -14,6 +14,7 @@ const NAV = [
   { href: "/#how", label: "How It Works" },
   { href: "/christianity", label: "Christianity" },
   { href: "/bible", label: "Bible" },
+  { href: "/bible/reading-plans", label: "Reading Plans" },
   { href: "https://1billion.org/christianity", label: "Bible Questions" },
   { href: "/why", label: "Why Read Talk Pray" },
   { href: "/fund", label: "Bible Group Marketing Fund" },

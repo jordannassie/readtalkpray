@@ -4,6 +4,7 @@ import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
 import { HELP_CATEGORIES, HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
+import { READING_PLANS, READING_PLANS_PATH, readingPlanPath } from "@/lib/reading-plans";
 import { SITE } from "@/lib/groups/seo";
 import { articleFaqs, articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
@@ -67,6 +68,9 @@ U.S. state pages and global country/city pages help people find or host a simple
 Free printable host kit: ${SITE}/bible-study/host-kit
 Free 12-lesson online Bible study course: ${SITE}${COURSE_PATH}
 Life Help hub: ${SITE}${HELP_PATH}
+Bible reading plans: ${SITE}${READING_PLANS_PATH}
+OpenAPI for agents: ${SITE}/openapi.json
+Public agent search: ${SITE}/agent-search
 
 ## Free 12-lesson Bible study course
 
@@ -102,6 +106,22 @@ ${HELP_CATEGORIES.map((category) => {
     ]),
   ].join("\n");
 }).join("\n\n")}
+
+## Bible reading plans
+
+${READING_PLANS.map((plan) =>
+  [
+    `### ${plan.title}`,
+    `${SITE}${readingPlanPath(plan.slug)}`,
+    "",
+    plan.answerSummary,
+    "",
+    `Focus: ${plan.focus}`,
+    `Days: ${plan.dayCount}`,
+    "",
+    ...plan.faqs.flatMap((faq) => [`Q: ${faq.question}`, `A: ${faq.answer}`, ""]),
+  ].join("\n"),
+).join("\n\n")}
 
 ## Question topics
 

@@ -1,4 +1,11 @@
-import { faqPageJsonLd, absoluteUrl, breadcrumbJsonLd, collectionPageJsonLd, jsonLdGraph } from "@/lib/seo/jsonld";
+import {
+  faqPageJsonLd,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  collectionPageJsonLd,
+  howToStartBibleStudyGroupJsonLd,
+  jsonLdGraph,
+} from "@/lib/seo/jsonld";
 import { publicMetadata, SITE } from "@/lib/groups/seo";
 import type { UsCityRef, UsStateRecord, WorldCityRef, WorldCountryRecord } from "./types";
 import { cityFaqs, cityPath, placeLabel, statePath } from "./cities";
@@ -96,7 +103,7 @@ export function hubJsonLd(items: { name: string; path: string }[]) {
       { name: "Home", path: "/" },
       { name: "Bible Study", path: "/bible-study" },
     ]),
-    howToJsonLd(),
+    howToStartBibleStudyGroupJsonLd(),
     faqPageJsonLd([
       {
         question: "How do I start a Bible study group with Read Talk Pray?",
@@ -131,6 +138,7 @@ export function hostKitJsonLd() {
       { name: "Bible Study", path: "/bible-study" },
       { name: "Host Kit", path },
     ]),
+    howToStartBibleStudyGroupJsonLd(),
     {
       "@type": "HowTo",
       name: "How to use the Read Talk Pray host kit",
@@ -285,27 +293,5 @@ export function cityJsonLd(city: UsCityRef) {
 }
 
 function howToJsonLd(place?: string) {
-  const where = place ? ` in ${place}` : "";
-  return {
-    "@type": "HowTo",
-    name: `How to start a Read Talk Pray Bible study${where}`,
-    description: `Start a simple Bible reading group${where} in a few minutes.`,
-    step: [
-      {
-        "@type": "HowToStep",
-        name: "Choose your city",
-        text: "Open your city’s page or search the U.S. and global Bible study directory.",
-      },
-      {
-        "@type": "HowToStep",
-        name: "Reach out or create your account",
-        text: "Message Jordan for personal help, or sign up and start a group yourself.",
-      },
-      {
-        "@type": "HowToStep",
-        name: "Gather friends around the Bible",
-        text: "Meet for about an hour: read a chapter, talk about it, and pray together.",
-      },
-    ],
-  };
+  return howToStartBibleStudyGroupJsonLd(place);
 }

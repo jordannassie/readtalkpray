@@ -8,12 +8,39 @@ export type JsonLdNode = Record<string, unknown>;
 
 export const ORGANIZATION_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
+/** Stable CSS class for SpeakableSpecification CSS selectors. */
+export const SPEAKABLE_ANSWER_CLASS = "rtp-speakable-answer";
 const SITE_NAME = "Read Talk Pray";
 const SITE_SUMMARY = "Simple, locally led Bible groups. Read the Bible, talk about it, and pray together.";
 
 export function absoluteUrl(path: string) {
   if (/^https?:\/\//.test(path)) return path;
   return path === "/" || !path ? `${SITE}/` : `${SITE}${path}`;
+}
+
+function configuredSocialUrl(value: string | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname.toLowerCase();
+    if (host === "sending.church" || host.endsWith(".sending.church") || host.includes("sendingchurch")) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** Official Read Talk Pray social profiles for Organization.sameAs. */
+export function officialSocialUrls() {
+  const urls = [
+    FACEBOOK_URL,
+    configuredSocialUrl(process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK),
+    configuredSocialUrl(process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM),
+    configuredSocialUrl(process.env.NEXT_PUBLIC_SOCIAL_TIKTOK),
+    configuredSocialUrl(process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE),
+  ].filter((url): url is string => Boolean(url));
+  return [...new Set(urls)];
 }
 
 const publisher = () => ({
@@ -29,7 +56,63 @@ export function organizationJsonLd(): JsonLdNode {
     ...publisher(),
     description: SITE_SUMMARY,
     image: SHARE_IMAGE,
-    sameAs: [FACEBOOK_URL],
+    sameAs: officialSocialUrls(),
+  };
+}
+
+/** SpeakableSpecification targeting the direct-answer / summary block. */
+export function speakableJsonLd(cssSelector = `.${SPEAKABLE_ANSWER_CLASS}`): JsonLdNode {
+  return {
+    "@type": "SpeakableSpecification",
+    cssSelector: [cssSelector],
+  };
+}
+
+/** AudioObject for pages with the Listen player (on-demand TTS). */
+export function audioObjectJsonLd(input: {
+  name: string;
+  description: string;
+  path: string;
+  type: "christianity" | "blog" | "course" | "help";
+  slug: string;
+}): JsonLdNode {
+  const pageUrl = absoluteUrl(input.path);
+  return {
+    "@type": "AudioObject",
+    "@id": `${pageUrl}#audio`,
+    name: input.name,
+    description: input.description,
+    encodingFormat: "audio/mpeg",
+    inLanguage: "en-US",
+    url: pageUrl,
+    contentUrl: absoluteUrl(`/api/content/audio?type=${encodeURIComponent(input.type)}&slug=${encodeURIComponent(input.slug)}`),
+  };
+}
+
+/** Shared HowTo for starting a Read Talk Pray Bible study group. */
+export function howToStartBibleStudyGroupJsonLd(place?: string): JsonLdNode {
+  const where = place ? ` in ${place}` : "";
+  return {
+    "@type": "HowTo",
+    name: "How to Start a Bible Study Group",
+    description: `Start a simple Read Talk Pray Bible reading group${where} in a few minutes.`,
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Choose your city",
+        text: "Open your city’s page or search the U.S. and global Bible study directory.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Reach out or create your account",
+        text: "Message Jordan for personal help, or sign up and start a group yourself.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Gather friends around the Bible",
+        text: "Meet for about an hour: read a chapter, talk about it, and pray together.",
+      },
+    ],
   };
 }
 
@@ -72,6 +155,8 @@ export function articleJsonLd(input: {
   author?: string;
   section?: string;
   keywords?: string[];
+  speakable?: boolean | JsonLdNode;
+  audio?: JsonLdNode | JsonLdNode[];
 }): JsonLdNode {
   const url = absoluteUrl(input.path);
   const author = input.author ?? SITE_NAME;
@@ -89,6 +174,10 @@ export function articleJsonLd(input: {
     ...(modified ? { dateModified: modified } : {}),
     ...(input.section ? { articleSection: input.section } : {}),
     ...(input.keywords?.length ? { keywords: input.keywords.join(", ") } : {}),
+    ...(input.speakable
+      ? { speakable: input.speakable === true ? speakableJsonLd() : input.speakable }
+      : {}),
+    ...(input.audio ? { audio: input.audio } : {}),
     author: { "@type": author.startsWith(SITE_NAME) ? "Organization" : "Person", name: author },
     publisher: publisher(),
     isPartOf: { "@id": WEBSITE_ID },
@@ -187,6 +276,8 @@ export function learningResourceJsonLd(input: {
   position?: number;
   timeRequired?: string;
   isPartOfPath?: string;
+  speakable?: boolean | JsonLdNode;
+  audio?: JsonLdNode | JsonLdNode[];
 }): JsonLdNode {
   const url = absoluteUrl(input.path);
   return {
@@ -203,7 +294,28 @@ export function learningResourceJsonLd(input: {
     ...(input.isPartOfPath
       ? { isPartOf: { "@type": "Course", "@id": `${absoluteUrl(input.isPartOfPath)}#course` } }
       : {}),
+    ...(input.speakable
+      ? { speakable: input.speakable === true ? speakableJsonLd() : input.speakable }
+      : {}),
+    ...(input.audio ? { audio: input.audio } : {}),
     provider: { "@id": ORGANIZATION_ID },
+  };
+}
+
+export function howToJsonLd(input: {
+  name: string;
+  description: string;
+  steps: { name: string; text: string }[];
+}): JsonLdNode {
+  return {
+    "@type": "HowTo",
+    name: input.name,
+    description: input.description,
+    step: input.steps.map((step) => ({
+      "@type": "HowToStep",
+      name: step.name,
+      text: step.text,
+    })),
   };
 }
 
