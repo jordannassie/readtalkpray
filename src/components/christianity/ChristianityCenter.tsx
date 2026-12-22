@@ -26,7 +26,8 @@ const COPY = {
     title: "Questions About Christianity?",
     subtitle: "Simple, Bible-based answers to life's biggest questions.",
     search: "Search questions",
-    placeholder: "Search questions...",
+    placeholder: (count: number) => `Search ${count.toLocaleString()} Bible questions...`,
+    articlesAvailableLabel: "articles available",
     empty: "No questions match that search.",
     browse: "Browse by topic",
     answers: "Answers by topic",
@@ -37,7 +38,8 @@ const COPY = {
     title: "¿Preguntas sobre el cristianismo?",
     subtitle: "Respuestas sencillas y bíblicas a las grandes preguntas de la vida.",
     search: "Buscar preguntas",
-    placeholder: "Buscar preguntas...",
+    placeholder: (count: number) => `Buscar en ${count.toLocaleString()} preguntas bíblicas...`,
+    articlesAvailableLabel: "artículos disponibles",
     empty: "Ninguna pregunta coincide con esa búsqueda.",
     browse: "Explorar por tema",
     answers: "Respuestas por tema",
@@ -62,6 +64,7 @@ export function ChristianityCenter({
   const base = locale === "es" ? "/es/christianity" : "/christianity";
   const featured = (locale === "es" ? ES_FEATURED : FEATURED) as readonly FeaturedCard[];
   const questionCards = (locale === "es" ? ES_QUESTION_CARDS : QUESTION_CARDS) as readonly QuestionCard[];
+  const articleCount = articles.length;
   const urlQuery = useSyncExternalStore(subscribeToUrl, readUrlQuery, serverUrlQuery);
   const [typed, setQuery] = useState<string | null>(null);
   const query = typed ?? (library ? urlQuery : "");
@@ -75,13 +78,19 @@ export function ChristianityCenter({
           <div className="mx-auto max-w-3xl text-center">
             <Title className="text-4xl font-semibold tracking-tight sm:text-5xl">{copy.title}</Title>
             <p className="mt-3 text-base text-white/90 sm:text-lg">{copy.subtitle}</p>
+            {articleCount > 0 ? (
+              <p className="mt-4 inline-flex items-center rounded-full bg-white/15 px-4 py-1.5 text-sm text-white/95 ring-1 ring-white/25 sm:text-base">
+                <strong className="font-semibold tabular-nums">{articleCount.toLocaleString()}</strong>
+                <span className="ml-1.5 font-normal">{copy.articlesAvailableLabel}</span>
+              </p>
+            ) : null}
             <label className="relative mx-auto mt-6 block max-w-xl text-left">
               <span className="sr-only">{copy.search}</span>
               <Search size={18} aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#667085]" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={copy.placeholder}
+                placeholder={copy.placeholder(articleCount)}
                 className="h-12 w-full rounded-full border border-white/40 bg-white pr-4 pl-11 text-base text-[#142033] outline-none placeholder:text-[#667085] focus:border-white"
               />
             </label>
