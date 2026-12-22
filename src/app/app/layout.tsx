@@ -22,7 +22,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!account.configured) return <main className="mx-auto max-w-lg px-5 py-16">Supabase is not configured.</main>;
   if (!account.user) {
     const path = safeAppReturnPath((await headers()).get("x-rtp-path")) ?? "/app";
-    redirect(`/login?next=${path}`);
+    const fromCityStart = path.startsWith("/app/start") && /[?&](city|state)=/.test(path);
+    redirect(`${fromCityStart ? "/signup" : "/login"}?next=${encodeURIComponent(path)}`);
   }
   return (
     <AppShell

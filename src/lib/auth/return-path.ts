@@ -26,12 +26,30 @@ export function safeAppReturnPath(value: string | null) {
   if (!query) return path;
   const incoming = new URLSearchParams(query);
   const kept = new URLSearchParams();
-  for (const key of path === "/app/start" ? ["application", "group"] : path === "/app/group" ? ["id"] : []) {
-    const item = incoming.get(key);
-    if (item && /^[0-9a-f-]{36}$/i.test(item)) kept.set(key, item);
+  if (path === "/app/start") {
+    for (const key of ["application", "group"] as const) {
+      const item = incoming.get(key);
+      if (item && /^[0-9a-f-]{36}$/i.test(item)) kept.set(key, item);
+    }
+    const city = sanitizePlaceParam(incoming.get("city"), 80);
+    const state = sanitizePlaceParam(incoming.get("state"), 40);
+    const country = sanitizePlaceParam(incoming.get("country"), 60);
+    if (city) kept.set("city", city);
+    if (state) kept.set("state", state);
+    if (country) kept.set("country", country);
+  } else if (path === "/app/group") {
+    const item = incoming.get("id");
+    if (item && /^[0-9a-f-]{36}$/i.test(item)) kept.set("id", item);
   }
   const suffix = kept.toString();
   return suffix ? `${path}?${suffix}` : path;
+}
+
+function sanitizePlaceParam(value: string | null, max: number) {
+  if (!value) return "";
+  const trimmed = value.trim().slice(0, max);
+  if (!trimmed || !/^[\p{L}\p{N} .'-]+$/u.test(trimmed)) return "";
+  return trimmed;
 }
 
 export function safeLeadsReturnPath(value: string | null) {

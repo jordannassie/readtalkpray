@@ -58,6 +58,11 @@ export async function GET() {
 
 Short index: ${SITE}/llms.txt
 
+## Bible study cities (United States)
+
+Start or join a Read Talk Pray Bible study group in your U.S. city: ${SITE}/bible-study
+State and city pages help people find or host a simple Read, Talk, Pray gathering near them.
+
 ## Question topics
 
 ${topics.join("\n\n")}
