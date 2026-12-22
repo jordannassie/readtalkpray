@@ -97,7 +97,10 @@ export default async function AppAdminPage({
     <div>
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Review</h1>
-        <Link href="/csv" className="inline-flex h-11 items-center text-sm font-semibold text-[#1976F3]">Leads</Link>
+        <div className="flex items-center gap-4">
+          <Link href="/app/admin/content" className="inline-flex h-11 items-center text-sm font-semibold text-[#1976F3]">Content</Link>
+          <Link href="/csv" className="inline-flex h-11 items-center text-sm font-semibold text-[#1976F3]">Leads</Link>
+        </div>
       </div>
       <AdminDemoBar initial={demoOn} demoAccounts={demoAccounts()} />
       <AdminReview
