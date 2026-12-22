@@ -6,7 +6,9 @@ import { breadcrumbJsonLd, Breadcrumbs } from "@/components/bible/Breadcrumbs";
 import { StudyGuide } from "@/components/bible/StudyGuide";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { articlesForBook } from "@/lib/bible/articles-for-book";
 import { BOOKS, getBook, type BookMeta } from "@/lib/bible/books";
+import { bookQuestionsPath } from "@/lib/bible/book-questions";
 import { chapterLabel, publicBibleHref } from "@/lib/bible/chapter";
 import { getBookGuide } from "@/lib/bible/guides";
 import { jsonLdScript } from "@/lib/blog/seo";
@@ -51,7 +53,9 @@ export default async function BibleBookPage({ params }: PageProps) {
   const book = getBook((await params).book);
   if (!book) notFound();
   const guide = getBookGuide(book.slug);
+  const relatedArticles = await articlesForBook(book.slug, 6);
   const chapters = Array.from({ length: book.chapterCount }, (_, index) => index + 1);
+  const questionsPath = bookQuestionsPath(book.slug);
   const url = `${SITE}/bible/${book.slug}`;
   const crumbs = [
     { name: "Bible", path: "/bible" },
@@ -67,7 +71,14 @@ export default async function BibleBookPage({ params }: PageProps) {
         url,
         inLanguage: "en",
         isPartOf: { "@type": "CollectionPage", name: "Bible", url: `${SITE}/bible` },
-        hasPart: chapters.map((chapter) => ({ "@type": "WebPage", name: chapterLabel(book, chapter), url: `${SITE}${publicBibleHref(book.slug, chapter)}` })),
+        hasPart: [
+          { "@type": "WebPage", name: `Questions About ${book.name}`, url: `${SITE}${questionsPath}` },
+          ...chapters.map((chapter) => ({
+            "@type": "WebPage",
+            name: chapterLabel(book, chapter),
+            url: `${SITE}${publicBibleHref(book.slug, chapter)}`,
+          })),
+        ],
       },
       breadcrumbJsonLd(crumbs),
     ],
@@ -87,11 +98,26 @@ export default async function BibleBookPage({ params }: PageProps) {
         {guide ? (
           <>
             <p className="mt-4 text-lg leading-8 text-[#334155]">{guide.summary}</p>
-            <a href="#study-guide" className="mt-4 inline-flex h-11 items-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white">
-              Go to the study guide
-            </a>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <a href="#study-guide" className="inline-flex h-11 items-center justify-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white">
+                Go to the study guide
+              </a>
+              <Link
+                href={questionsPath}
+                className="inline-flex h-11 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-5 text-sm font-semibold text-[#142033]"
+              >
+                Questions about {book.name}
+              </Link>
+            </div>
           </>
-        ) : null}
+        ) : (
+          <Link
+            href={questionsPath}
+            className="mt-4 inline-flex h-11 items-center rounded-full bg-[#1976F3] px-5 text-sm font-semibold text-white"
+          >
+            Questions about {book.name}
+          </Link>
+        )}
 
         <section className="mt-10" aria-labelledby="chapters">
           <h2 id="chapters" className="text-2xl font-semibold tracking-tight">Chapters</h2>
@@ -109,6 +135,35 @@ export default async function BibleBookPage({ params }: PageProps) {
             ))}
           </ul>
         </section>
+
+        <section className="mt-10 rounded-3xl border border-[#cfe0fb] bg-[#f3f8ff] px-5 py-5 sm:px-6" aria-labelledby="qa-hub">
+          <h2 id="qa-hub" className="text-xl font-semibold tracking-tight">
+            Study questions &amp; answers
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-[#334155]">
+            Get a clear overview of {book.name}, high-search FAQs, key chapters, and links for group study.
+          </p>
+          <Link href={questionsPath} className="mt-4 inline-flex font-semibold text-[#1976F3] hover:underline">
+            Questions About {book.name} →
+          </Link>
+        </section>
+
+        {relatedArticles.length ? (
+          <section className="mt-10" aria-labelledby="related-qa">
+            <h2 id="related-qa" className="text-xl font-semibold tracking-tight">
+              Related Christianity Q&amp;A
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {relatedArticles.map((article) => (
+                <li key={article.slug}>
+                  <Link href={article.href} className="font-medium text-[#1976F3] hover:underline">
+                    {article.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {guide ? <StudyGuide book={book} guide={guide} /> : null}
         <BibleCta />

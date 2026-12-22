@@ -1,21 +1,6 @@
-export type VerseRef = {
-  bookSlug: string;
-  chapter: number;
-  verse: number;
-  endVerse?: number;
-};
-
-export type VerseTopic = {
-  slug: string;
-  name: string;
-  title: string;
-  answerSummary: string;
-  relatedChristianitySlugs: string[];
-  relatedTopicHubs: string[];
-  verses: VerseRef[];
-  reflection: { read: string; talk: string; pray: string };
-  faqs: { question: string; answer: string }[];
-};
+export type { VerseRef, VerseTopic } from "./verse-topics-types";
+import type { VerseRef, VerseTopic } from "./verse-topics-types";
+import { EXTRA_VERSE_TOPICS } from "./verse-topics-extra";
 
 export const VERSE_TOPICS_HUB_PATH = "/bible/verses";
 
@@ -34,7 +19,7 @@ const v = (bookSlug: string, chapter: number, verse: number, endVerse?: number):
   ...(endVerse ? { endVerse } : {}),
 });
 
-export const VERSE_TOPICS: VerseTopic[] = [
+const ORIGINAL_VERSE_TOPICS: VerseTopic[] = [
   {
     slug: "anxiety",
     name: "Anxiety",
@@ -1202,3 +1187,5 @@ export const VERSE_TOPICS: VerseTopic[] = [
     ],
   },
 ];
+
+export const VERSE_TOPICS: VerseTopic[] = [...ORIGINAL_VERSE_TOPICS, ...EXTRA_VERSE_TOPICS];

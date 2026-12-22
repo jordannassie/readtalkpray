@@ -55,7 +55,7 @@ export async function generateContent(options: GenerateOptions): Promise<Generat
   const client = getContentServiceClient();
   if (configError || !client) return { ok: false, code: "not_configured", error: configError ?? "Supabase is not configured." };
 
-  // Scheduled runs omit locale so the next due row wins, whatever language it is queued for.
+  // Cron passes locale "en". Manual/admin runs may omit locale to claim the next due row in any language.
   const filterLocale = options.locale;
   const deadline = Date.now() + (options.budgetMs ?? 10 * 60_000);
 

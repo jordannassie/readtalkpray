@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminDenied } from "@/lib/content/admin-guard";
 import { generateContent, generationConfigError, type GenerateResult } from "@/lib/content/generate";
+import { runScheduledEnglishGeneration } from "@/lib/content/scheduled-english";
 import { SECRET_HEADER, hasGenerationSecret } from "@/lib/content/secret";
 import { isUuid } from "@/lib/groups/text";
 import { revalidatePaths } from "@/lib/seo/revalidate";
@@ -17,7 +18,7 @@ const STATUS: Record<Extract<GenerateResult, { ok: false }>["code"], number> = {
   database: 500,
 };
 
-type Body = { calendarId?: string; slug?: string; locale?: string; background?: boolean };
+type Body = { calendarId?: string; slug?: string; locale?: string; background?: boolean; scheduled?: boolean };
 
 export async function POST(request: Request) {
   if (!hasGenerationSecret(request)) {
@@ -32,20 +33,29 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  const { calendarId, slug, locale } = body;
+  const { calendarId, slug, locale, scheduled } = body;
   if (
     (calendarId !== undefined && !isUuid(String(calendarId))) ||
     (slug !== undefined && !/^[a-z0-9-]{1,120}$/.test(String(slug))) ||
-    (locale !== undefined && !/^[a-z]{2}(-[A-Z]{2})?$/.test(String(locale)))
+    (locale !== undefined && !/^[a-z]{2}(-[A-Z]{2})?$/.test(String(locale))) ||
+    (scheduled !== undefined && typeof scheduled !== "boolean")
   ) {
-    return NextResponse.json({ ok: false, error: "Invalid calendarId, slug, or locale." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Invalid calendarId, slug, locale, or scheduled." }, { status: 400 });
   }
 
   const configError = generationConfigError();
   if (configError) return NextResponse.json({ ok: false, code: "not_configured", error: configError }, { status: 503 });
 
-  if (body.background && (await startBackgroundRun(request, { calendarId, slug, locale }))) {
+  if (body.background && (await startBackgroundRun(request, { calendarId, slug, locale, scheduled }))) {
     return NextResponse.json({ ok: true, queued: true }, { status: 202 });
+  }
+
+  if (scheduled) {
+    const result = await runScheduledEnglishGeneration({ revalidate: revalidatePaths, budgetMsPerArticle: 45_000 });
+    if (!result.ok) {
+      return NextResponse.json(result, { status: result.code === "not_configured" ? 503 : 500 });
+    }
+    return NextResponse.json(result, { status: 200 });
   }
 
   const result = await generateContent({ calendarId, slug, locale, budgetMs: 50_000, revalidate: revalidatePaths });

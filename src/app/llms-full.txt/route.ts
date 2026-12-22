@@ -85,6 +85,7 @@ ${verseTopics.join("\n\n")}
 ## Bible
 
 Every book of the Bible is free to read at ${SITE}/bible (World English Bible, public domain).
+Each book also has a Q&A hub at ${SITE}/bible/{book}/questions with overview, FAQs, key chapters, and group-study links.
 
 ${bibleSection()}
 
