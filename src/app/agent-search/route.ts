@@ -2,13 +2,20 @@ import { NextResponse } from "next/server";
 import { parseAgentSearchLimit, parseAgentSearchType, runAgentSearch } from "@/lib/agent-search";
 import { SITE } from "@/lib/groups/seo";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+
+// Never CDN-cache this JSON search: Netlify can key by path only and ignore ?q=,
+// which would serve the wrong result set for every agent query.
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+  "Netlify-CDN-Cache-Control": "no-store",
+};
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
-  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+  ...NO_STORE_HEADERS,
 };
 
 export async function OPTIONS() {
