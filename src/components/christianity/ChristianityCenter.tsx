@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { FEATURED, TOPICS, filterArticles } from "@/lib/christianity/articles";
+import { FEATURED, TOPICS, articleSearchIndex, filterArticles } from "@/lib/christianity/articles";
 import { QUESTION_CARDS } from "@/lib/christianity/questions";
-import { articlesForTopic, liveArticles } from "@/lib/seo/content";
 import { TOPIC_HUBS, topicHubForName, topicPath } from "@/lib/seo/topics";
 
-const LIVE_ARTICLES = liveArticles();
+const LIVE_ARTICLES = articleSearchIndex();
 
 // /christianity?q= is the search URL advertised in the site's SearchAction markup.
 const subscribeToUrl = (onChange: () => void) => {
@@ -113,7 +112,9 @@ export function ChristianityCenter({ heading = "h1", library = true }: { heading
           <h2 className="text-2xl font-semibold tracking-tight text-[#142033]">Browse by topic</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {TOPIC_HUBS.map((hub) => {
-              const count = articlesForTopic(hub).length;
+              const count = LIVE_ARTICLES.filter(
+                (article) => article.topicSlug === hub.slug || hub.aliases.includes(article.topic) || hub.articles.includes(article.slug),
+              ).length;
               return (
                 <li key={hub.slug}>
                   <Link href={topicPath(hub.slug)} className="block h-full rounded-3xl border border-[#e6ebf2] bg-white px-5 py-4 hover:border-[#1976F3] hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1976F3]">

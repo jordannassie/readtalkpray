@@ -2230,11 +2230,314 @@ const CORE_ARTICLES: ChristianityArticle[] = [
       },
     ],
   },
+  {
+    slug: "who-is-god",
+    title: "Who Is God?",
+    topic: "God & the Holy Spirit",
+    topicSlug: "god-holy-spirit",
+    keywords: ["who is god", "god", "creator", "father", "holy spirit", "trinity", "know god"],
+    intro: "God is the Creator of heaven and earth. He is holy, loving, and personal, and he has made himself known most clearly in Jesus Christ.",
+    answerSummary:
+      "God is the eternal Creator who made heaven and earth. He is one God, revealed as Father, Son, and Holy Spirit. He is holy, just, and loving. The Bible says he knows every person, and he invites people to know him through Jesus Christ, who shows us what God is like.",
+    faq: [
+      {
+        question: "Can anyone really know God?",
+        answer:
+          "Yes. God is not a distant force. Jesus said eternal life is knowing the only true God and Jesus Christ whom he sent. You come to know God by trusting Jesus and listening to Scripture.",
+      },
+      {
+        question: "Is God the same as Jesus?",
+        answer:
+          "Jesus is God the Son, not a second god. Christians believe there is one God: Father, Son, and Holy Spirit. The Father sent the Son, and the Son became man to save sinners.",
+      },
+      {
+        question: "Why does God allow people to choose?",
+        answer:
+          "God made people in his image, able to love and to refuse him. He does not force faith. He calls people to turn to him, and he holds people accountable for what they do with that invitation.",
+      },
+      {
+        question: "How can I start knowing God?",
+        answer:
+          "Pray honestly, read the Gospel of John, and ask God to show you who Jesus is. Then talk with other believers. A Bible group is a simple place to keep asking and to keep listening.",
+      },
+    ],
+    references: ["Genesis 1:1", "Exodus 34:6–7", "John 1:18", "John 17:3", "1 John 4:8"],
+    paragraphs: [],
+    cta: { label: "Start with the Gospel of John", href: "/bible/john/1" },
+    sections: [
+      {
+        heading: "God made everything",
+        paragraphs: [
+          "The Bible opens with a simple claim: “In the beginning, God created the heavens and the earth” (Genesis 1:1, WEB). The world is not an accident, and human life is not a leftover of chance.",
+          "Because God made you, your life has a Giver. You do not have to invent a meaning from scratch. You can ask the One who made you what he made you for.",
+        ],
+      },
+      {
+        heading: "God is holy and good",
+        paragraphs: [
+          "God is not like us at our best day. He is holy. He does not wink at evil, and he does not change his character when culture changes.",
+          "The Lord described himself to Moses as “a merciful and gracious God, slow to anger, and abundant in loving kindness and truth” (Exodus 34:6, WEB). His justice and his mercy belong together. He will not call evil good, and he still draws near to people who turn to him.",
+        ],
+      },
+      {
+        heading: "God is personal",
+        paragraphs: [
+          "God speaks. He hears prayer. He knows your name. The Bible is full of people talking with God, arguing with him, thanking him, and waiting on him.",
+          "Jesus taught his followers to pray, “Our Father in heaven.” That is not a casual nickname. It means the Creator invites people into a real relationship, not only a set of rules.",
+        ],
+      },
+      {
+        heading: "One God, three persons",
+        paragraphs: [
+          "Christians believe there is one God. The Bible also reveals the Father, the Son, and the Holy Spirit. This is the Trinity. It is not three gods, and it is not one person wearing three masks.",
+          "Jesus is the Son, fully God and fully man. The Holy Spirit is God with us, convicting, comforting, and growing people who trust Christ. You do not have to explain every mystery before you can worship.",
+        ],
+      },
+      {
+        heading: "God has shown himself in Jesus",
+        paragraphs: [
+          "John writes that no one has seen God at any time, and that the only born Son has declared him. If you want to know what God is like, look at Jesus.",
+          "Jesus welcomed outsiders, told the truth, died for sinners, and rose from the dead. That is not a side story. It is how God showed his love and opened the way home.",
+        ],
+      },
+      {
+        heading: "You can come to him",
+        paragraphs: [
+          "Knowing about God is not the same as knowing him. He calls people to repent and believe. Turning to Jesus is how a person comes to the Father.",
+          "Then keep going. Read the Bible, pray, and walk with people who are doing the same. God is not hiding from a sincere seeker. He is the one who finds the lost.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "who-is-the-holy-spirit",
+    title: "Who Is the Holy Spirit?",
+    topic: "God & the Holy Spirit",
+    topicSlug: "god-holy-spirit",
+    keywords: ["holy spirit", "spirit of god", "comforter", "helper", "fruit of the spirit"],
+    intro: "The Holy Spirit is God. He is not a force or a mood. He convicts people of sin, gives new life, and helps believers follow Jesus.",
+    answerSummary:
+      "The Holy Spirit is the third person of the Trinity, fully God with the Father and the Son. Jesus promised the Spirit as a Helper. The Spirit convicts the world of sin, gives new birth to those who trust Jesus, and lives in believers to teach, comfort, and produce Christlike character.",
+    faq: [
+      {
+        question: "Is the Holy Spirit a person or a power?",
+        answer:
+          "The Holy Spirit is a person, not an impersonal power. Jesus called him the Helper. Scripture says the Spirit teaches, intercedes, can be grieved, and distributes gifts as he wills.",
+      },
+      {
+        question: "How do I receive the Holy Spirit?",
+        answer:
+          "The Spirit is given to those who turn to Jesus. Peter told the crowd at Pentecost to repent and be baptized, and they would receive the gift of the Holy Spirit. Ask God to fill you and to lead you.",
+      },
+      {
+        question: "How can I tell if the Spirit is at work in me?",
+        answer:
+          "Look for love for Jesus, a growing hatred of sin, hunger for Scripture, and the fruit of the Spirit: love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.",
+      },
+      {
+        question: "Does the Holy Spirit still work today?",
+        answer:
+          "Yes. The Spirit still opens hearts to the gospel, helps believers pray, and builds the church. Christians test every claim by Scripture, because the Spirit does not contradict the Word he inspired.",
+      },
+    ],
+    references: ["John 14:16–17", "John 16:7–14", "Acts 1:8", "Galatians 5:22–23", "Romans 8:26"],
+    paragraphs: [],
+    cta: { label: "Read John 14", href: "/bible/john/14" },
+    sections: [
+      {
+        heading: "The Spirit is God",
+        paragraphs: [
+          "Jesus told his disciples to baptize in the name of the Father and of the Son and of the Holy Spirit. The Spirit is named with the Father and the Son because the Spirit is God.",
+          "He is not a replacement for Jesus. He makes Jesus known. Jesus said the Spirit would not speak from himself, but would take what belongs to Christ and declare it.",
+        ],
+      },
+      {
+        heading: "Jesus promised a Helper",
+        paragraphs: [
+          "On the night before the cross, Jesus told his friends he would not leave them as orphans. He would ask the Father, and the Father would give another Helper, the Spirit of truth.",
+          "That promise was for ordinary followers, not only for apostles. After Jesus rose and ascended, the Spirit came at Pentecost and the church began to speak the gospel with courage.",
+        ],
+      },
+      {
+        heading: "What the Spirit does",
+        paragraphs: [
+          "The Spirit convicts the world concerning sin, righteousness, and judgment. He opens blind eyes to see who Jesus is. No one comes to faith by cleverness alone.",
+          "He also gives new birth. Jesus told Nicodemus that a person must be born of water and the Spirit. Christian life starts as God’s work, not as self-improvement.",
+          "Then the Spirit stays. He teaches, reminds believers of Jesus’ words, and helps them pray when they do not know what to say.",
+        ],
+      },
+      {
+        heading: "Fruit, not a performance",
+        paragraphs: [
+          "Paul lists the fruit of the Spirit: love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control. Those are grown in a life yielded to God.",
+          "Spiritual gifts are real, and they are for serving others. They are not a scoreboard. A loud experience is not the measure. Christlike love is.",
+        ],
+      },
+      {
+        heading: "Walk with the Spirit",
+        paragraphs: [
+          "Paul says, walk by the Spirit, and you will not fulfill the lust of the flesh. That walk is daily. Read Scripture, confess sin, pray, and obey what you already know.",
+          "You do not have to chase a feeling. Ask the Father for the Spirit, trust Jesus, and take the next faithful step with other believers.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "what-does-the-bible-say-about-marriage",
+    title: "What Does the Bible Say About Marriage?",
+    topic: "Relationships & Family",
+    topicSlug: "relationships-family",
+    keywords: ["marriage", "husband", "wife", "covenant", "family", "wedding"],
+    intro: "The Bible presents marriage as a covenant between one man and one woman, made before God, meant for love, faithfulness, and a shared life of worship.",
+    answerSummary:
+      "The Bible teaches that marriage is a lifelong covenant God designed when he made man and woman. A husband and wife leave their parents, become one flesh, and love each other with faithfulness and sacrifice. Marriage is a gift, not a way to earn God’s favor, and Jesus is the pattern for self-giving love.",
+    faq: [
+      {
+        question: "Does the Bible require every Christian to marry?",
+        answer:
+          "No. Jesus and Paul both honor singleness. Marriage is good, and a single life given to the Lord is also good. Neither status makes a person more loved by God.",
+      },
+      {
+        question: "What if my marriage is struggling?",
+        answer:
+          "Start with honesty before God and with your spouse. Seek wise help from mature believers or a trusted church. Abuse is never something to hide. Safety comes first, and help is right to ask for.",
+      },
+      {
+        question: "Can God restore a broken marriage?",
+        answer:
+          "God can bring repentance, forgiveness, and a new start. Restoration is not always possible when one person refuses, and the Bible speaks to divorce in hard cases. Keep praying, and do not walk through it alone.",
+      },
+      {
+        question: "How should a Christian prepare for marriage?",
+        answer:
+          "Build the relationship on friendship, purity, and shared faith in Jesus. Talk about money, family, church, and conflict before the wedding. Ask older believers to walk with you.",
+      },
+    ],
+    references: ["Genesis 2:18–24", "Matthew 19:4–6", "Ephesians 5:22–33", "1 Corinthians 13:4–7", "Hebrews 13:4"],
+    paragraphs: [],
+    cta: { label: "Find a Bible group", href: "/#groups" },
+    sections: [
+      {
+        heading: "Marriage begins with God",
+        paragraphs: [
+          "Genesis says it is not good for the man to be alone. God made a helper fit for him, and the man said, “This is now bone of my bones, and flesh of my flesh” (Genesis 2:23, WEB).",
+          "Then Scripture gives the pattern: a man leaves his father and mother and is joined to his wife, and they become one flesh. Marriage is God’s idea, not a modern invention.",
+        ],
+      },
+      {
+        heading: "A covenant, not a contract of convenience",
+        paragraphs: [
+          "Jesus pointed back to Genesis when people asked about divorce. “What therefore God has joined together, don’t let man tear apart” (Matthew 19:6, WEB). Marriage is meant to last.",
+          "A covenant is a promise kept before God, not a feeling that lasts only while it is easy. Feelings matter. Faithfulness holds the marriage when feelings dip.",
+        ],
+      },
+      {
+        heading: "Love that looks like Jesus",
+        paragraphs: [
+          "Ephesians tells wives to respect their husbands and husbands to love their wives as Christ loved the church and gave himself up for her. The pattern is sacrifice, not control.",
+          "Love is patient and kind. It does not keep a record of wrongs. A Christian marriage is two sinners learning to forgive because they have been forgiven.",
+        ],
+      },
+      {
+        heading: "Marriage and the rest of life",
+        paragraphs: [
+          "Marriage does not replace the church or a person’s walk with God. A husband or wife is still first a follower of Jesus.",
+          "Couples grow when they read the Bible together, pray together, and let other believers know them. A Read Talk Pray group can be one simple place to do that, whether you are married, single, or hoping to be.",
+        ],
+      },
+      {
+        heading: "When marriage is hard",
+        paragraphs: [
+          "The Bible does not pretend every home is peaceful. Sin shows up in words, neglect, money, and betrayal. Pretending will not heal it.",
+          "Bring the truth into the light. Confess your part. Ask for help. If you are in danger, get to safety and tell someone who can protect you. God sees what happens behind closed doors.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-should-christians-treat-family",
+    title: "How Should Christians Treat Family?",
+    topic: "Relationships & Family",
+    topicSlug: "relationships-family",
+    keywords: ["family", "parents", "children", "honor", "home", "relationships"],
+    intro: "Christians honor family by loving people at home the way Jesus loves his people: with patience, truth, forgiveness, and practical care.",
+    answerSummary:
+      "The Bible calls Christians to honor parents, love spouses, train children in the Lord, and care for relatives in need. Family is a gift, and it is not ultimate. Jesus comes first. Believers treat family with kindness and honesty, and they also welcome people who have no family of their own into the household of faith.",
+    faq: [
+      {
+        question: "What if my family does not share my faith?",
+        answer:
+          "Honor them, pray for them, and let your life show the difference Jesus makes. Do not nag. Be ready to explain your hope with gentleness when they ask. Keep the door open.",
+      },
+      {
+        question: "Should I obey my parents in everything?",
+        answer:
+          "Children are told to obey their parents in the Lord. If a parent asks you to sin, you obey God rather than people. You can still speak with respect while you refuse what is wrong.",
+      },
+      {
+        question: "How should parents raise children?",
+        answer:
+          "Fathers are told not to provoke children to anger, but to bring them up in the discipline and instruction of the Lord. Teach Scripture at home, keep promises, and show grace when they fail.",
+      },
+      {
+        question: "What if I have no close family?",
+        answer:
+          "Jesus said his mother and brothers are those who hear God’s word and do it. The church is a family. Join a Bible group and a local church so you are not walking alone.",
+      },
+    ],
+    references: ["Exodus 20:12", "Ephesians 6:1–4", "1 Timothy 5:8", "Mark 3:35", "Colossians 3:12–14"],
+    paragraphs: [],
+    cta: { label: "Find a Bible group", href: "/#groups" },
+    sections: [
+      {
+        heading: "Honor starts at home",
+        paragraphs: [
+          "One of the Ten Commandments is, “Honor your father and your mother” (Exodus 20:12, WEB). Honor is more than childhood obedience. It is respect, care, and gratitude as parents age.",
+          "Paul tells children to obey their parents in the Lord, and he tells fathers not to provoke their children. Authority in a Christian home is meant to protect and teach, not to crush.",
+        ],
+      },
+      {
+        heading: "Love that tells the truth",
+        paragraphs: [
+          "Family love is not pretending everything is fine. Christians tell the truth without cruelty. They forgive as the Lord forgave them.",
+          "Put on tender mercies, kindness, humility, meekness, and patience. Bear with one another. Home is often where those words are hardest, and where they matter most.",
+        ],
+      },
+      {
+        heading: "Care for those in need",
+        paragraphs: [
+          "Paul writes that if anyone does not provide for his own, especially his household, he has denied the faith. Practical care is part of following Jesus.",
+          "That care can look ordinary: a meal, a ride, a visit, help with bills, sitting with someone who is sick. Love is visible.",
+        ],
+      },
+      {
+        heading: "Jesus first",
+        paragraphs: [
+          "Jesus loved his mother and still said that whoever does the will of God is his brother, sister, and mother. Family is precious. It is not God.",
+          "If following Jesus creates tension at home, keep loving your family and keep following Christ. Pray for them. Do not trade the gospel for peace at any price, and do not use truth as an excuse to be unkind.",
+        ],
+      },
+      {
+        heading: "A wider family",
+        paragraphs: [
+          "The first church shared meals, prayed, and cared for widows. People with families and people without them belonged at the same table.",
+          "Read the Bible with friends and relatives when you can. Talk about what it means. Pray together. That is a simple way to treat family, and the family of God, as Jesus does.",
+        ],
+      },
+    ],
+  },
 ];
 
 const SEEDED_AT = "2026-11-17";
 const UPDATED_AT = "2026-12-22";
-const NEW_SLUGS = new Set(["how-to-find-a-church", "how-to-start-a-bible-study"]);
+const NEW_SLUGS = new Set([
+  "how-to-find-a-church",
+  "how-to-start-a-bible-study",
+  "who-is-god",
+  "who-is-the-holy-spirit",
+  "what-does-the-bible-say-about-marriage",
+  "how-should-christians-treat-family",
+]);
 
 export const ARTICLES: ChristianityArticle[] = [...CORE_ARTICLES, ...QUESTION_ARTICLES].map((article) => ({
   author: DEFAULT_AUTHOR,
@@ -2287,7 +2590,13 @@ export function relatedArticles(slug: string, limit = 3) {
   return [...sameTopic, ...rest].slice(0, limit);
 }
 
-export function filterArticles(articles: ChristianityArticle[], query: string) {
+export type ArticleSearchItem = Pick<ChristianityArticle, "slug" | "title" | "topic" | "topicSlug" | "intro" | "keywords">;
+
+export function articleSearchIndex(articles: ChristianityArticle[] = ARTICLES): ArticleSearchItem[] {
+  return articles.map(({ slug, title, topic, topicSlug, intro, keywords }) => ({ slug, title, topic, topicSlug, intro, keywords }));
+}
+
+export function filterArticles<T extends { title: string; topic: string; intro: string; keywords: string[] }>(articles: T[], query: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return articles;
   return articles.filter((article) => {

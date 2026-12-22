@@ -33,7 +33,10 @@ test("search matches title, topic, and keywords", () => {
 
 test("slugs are unique and the merged prayer article redirects", () => {
   assert.equal(new Set(ARTICLES.map((article) => article.slug)).size, ARTICLES.length);
-  assert.equal(ARTICLES.length, 32);
+  assert.equal(ARTICLES.length, 36);
+  for (const pillar of TOPIC_PILLARS) {
+    assert.ok(ARTICLES.some((article) => article.topicSlug === pillar.slug), pillar.slug);
+  }
   assert.equal(getArticle("does-god-hear-prayer"), undefined);
   assert.equal(ARTICLE_REDIRECTS["does-god-hear-prayer"], "does-god-hear-my-prayers");
   for (const [from, to] of Object.entries(ARTICLE_REDIRECTS)) {
