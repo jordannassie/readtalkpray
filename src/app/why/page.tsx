@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { publicMetadata, SITE } from "@/lib/groups/seo";
 
 const WHY_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/WHY.png";
-const STORY_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/jordan%202.jpg";
+const STORY_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/images/jordan%202.jpg";
 const STAR_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/thestar.png";
 const GROUP_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/biblegroup.JPG";
 const WESLEY_IMAGE = "https://tojzjrtrjyzsqtrdybdl.supabase.co/storage/v1/object/public/STORAGE/readtalkpray/FAQ/Wesley.png";
