@@ -14,6 +14,8 @@ import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
 import { HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
+import { BIBLE_PEOPLE, PEOPLE_PATH, peoplePath } from "@/lib/people";
+import { PRAYER_GUIDES, PRAYERS_PATH, prayerPath } from "@/lib/prayers";
 import { READING_PLANS, READING_PLANS_PATH, readingPlanPath } from "@/lib/reading-plans";
 import { listApprovedGroups } from "@/lib/groups/queries";
 import { SITE } from "@/lib/groups/seo";
@@ -29,9 +31,11 @@ const PAGES = [
   "/bible-study/host-kit",
   COURSE_PATH,
   HELP_PATH,
+  PRAYERS_PATH,
   "/christianity",
   "/es/christianity",
   "/bible",
+  PEOPLE_PATH,
   READING_PLANS_PATH,
   VERSE_TOPICS_HUB_PATH,
   "/privacy",
@@ -66,6 +70,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...VERSE_TOPICS.map((topic) => entry(verseTopicPath(topic.slug))),
     ...COURSE_LESSONS.map((lesson) => entry(courseLessonPath(lesson.slug))),
     ...HELP_TOPICS.map((topic) => entry(helpTopicPath(topic.slug))),
+    ...BIBLE_PEOPLE.map((person) => entry(peoplePath(person.slug))),
+    ...PRAYER_GUIDES.map((guide) => entry(prayerPath(guide.slug))),
     ...READING_PLANS.map((plan) => entry(readingPlanPath(plan.slug))),
     ...BOOKS.flatMap((book) => [
       entry(`/bible/${book.slug}`),

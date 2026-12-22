@@ -17,7 +17,7 @@ const SPEC = {
     title: "Read Talk Pray Public Agent Search API",
     version: "1.0.0",
     description:
-      "Read-only discovery endpoints for AI agents and answer engines. Search published English Christianity answers, the free 12-lesson course, Life Help guides, and Bible reading plans.",
+      "Read-only discovery endpoints for AI agents and answer engines. Search published English Christianity answers, the free 12-lesson course, Life Help guides, Bible reading plans, People of the Bible, and prayer guides.",
     contact: { name: "Read Talk Pray", url: SITE },
   },
   servers: [{ url: SITE }],
@@ -27,7 +27,7 @@ const SPEC = {
         operationId: "agentSearch",
         summary: "Search public Read Talk Pray content",
         description:
-          "Full-text style search across Christianity articles, course lessons, Life Help guides, and Bible reading plans. Returns absolute URLs suitable for citation.",
+          "Full-text style search across Christianity articles, course lessons, Life Help guides, Bible reading plans, People of the Bible, and prayer guides. Returns absolute URLs suitable for citation.",
         parameters: [
           {
             name: "q",
@@ -42,7 +42,7 @@ const SPEC = {
             required: false,
             schema: {
               type: "string",
-              enum: ["all", "christianity", "course", "help", "reading-plans"],
+              enum: ["all", "christianity", "course", "help", "reading-plans", "people", "prayers"],
               default: "all",
             },
             description: "Optional content filter.",
@@ -76,7 +76,7 @@ const SPEC = {
                           url: { type: "string", format: "uri" },
                           type: {
                             type: "string",
-                            enum: ["christianity", "course", "help", "reading-plans"],
+                            enum: ["christianity", "course", "help", "reading-plans", "people", "prayers"],
                           },
                           summary: { type: "string" },
                           scriptureRefs: { type: "array", items: { type: "string" } },
@@ -103,6 +103,8 @@ const SPEC = {
           course: `${SITE}/bible-study/course`,
           help: `${SITE}/help`,
           readingPlans: `${SITE}/bible/reading-plans`,
+          people: `${SITE}/bible/people`,
+          prayers: `${SITE}/prayers`,
           openapi: `${SITE}/openapi.json`,
           agentSearch: `${SITE}/agent-search?q=who+is+jesus`,
         },
@@ -116,6 +118,8 @@ const SPEC = {
     course: `${SITE}/bible-study/course`,
     help: `${SITE}/help`,
     readingPlans: `${SITE}/bible/reading-plans`,
+    people: `${SITE}/bible/people`,
+    prayers: `${SITE}/prayers`,
     openapi: `${SITE}/openapi.json`,
     agentSearch: `${SITE}/agent-search`,
   },

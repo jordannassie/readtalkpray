@@ -55,7 +55,7 @@ export default function HelpHubPage() {
             <p className="text-xs font-semibold tracking-[0.18em] text-[#1976F3]">GO DEEPER</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Want a full path, not just one topic?</h2>
             <p className="mt-2 max-w-2xl text-base leading-7 text-[#52627a]">
-              Take the free 12-lesson Bible study course, or find people in your city who read, talk, and pray together.
+              Take the free 12-lesson Bible study course, open a ready-to-pray guide, or find people in your city who read, talk, and pray together.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -63,6 +63,12 @@ export default function HelpHubPage() {
                 className="inline-flex h-12 items-center justify-center rounded-full bg-[#1976F3] px-6 text-sm font-semibold text-white"
               >
                 Free 12-lesson course
+              </Link>
+              <Link
+                href="/prayers"
+                className="inline-flex h-12 items-center justify-center rounded-full border border-[#d0d5dd] bg-white px-6 text-sm font-semibold text-[#142033]"
+              >
+                Browse prayers
               </Link>
               <Link
                 href="/bible-study"

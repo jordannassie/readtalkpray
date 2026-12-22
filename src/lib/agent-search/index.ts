@@ -1,5 +1,7 @@
 import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
 import { HELP_TOPICS, HELP_PATH, helpTopicPath } from "@/lib/help";
+import { BIBLE_PEOPLE, PEOPLE_PATH, peoplePath } from "@/lib/people";
+import { PRAYER_GUIDES, PRAYERS_PATH, prayerPath } from "@/lib/prayers";
 import { READING_PLANS, READING_PLANS_PATH, readingPlanPath } from "@/lib/reading-plans";
 import {
   articlePath,
@@ -9,7 +11,14 @@ import {
   type SeoArticle,
 } from "@/lib/seo/content";
 
-export type AgentSearchType = "all" | "christianity" | "course" | "help" | "reading-plans";
+export type AgentSearchType =
+  | "all"
+  | "christianity"
+  | "course"
+  | "help"
+  | "reading-plans"
+  | "people"
+  | "prayers";
 
 export type AgentSearchResult = {
   title: string;
@@ -27,7 +36,15 @@ export type AgentSearchResponse = {
 
 type RankedResult = { score: number; result: AgentSearchResult };
 
-const TYPE_SET = new Set<AgentSearchType>(["all", "christianity", "course", "help", "reading-plans"]);
+const TYPE_SET = new Set<AgentSearchType>([
+  "all",
+  "christianity",
+  "course",
+  "help",
+  "reading-plans",
+  "people",
+  "prayers",
+]);
 
 export function parseAgentSearchType(value: string | null): AgentSearchType {
   if (!value) return "all";
@@ -290,6 +307,113 @@ function readingPlanResults(words: string[]): RankedResult[] {
   return ranked;
 }
 
+function peopleResults(words: string[]): RankedResult[] {
+  const ranked: RankedResult[] = [];
+  const hubScore = rankMatch(
+    "people of the bible bible characters figures moses david jesus paul mary",
+    ["people of the bible"],
+    words,
+  );
+  if (hubScore) {
+    ranked.push({
+      score: hubScore,
+      result: {
+        title: "People of the Bible",
+        url: PEOPLE_PATH,
+        type: "people",
+        summary: "Guides to major Old and New Testament figures with story, key verses, and Read · Talk · Pray takeaways.",
+        scriptureRefs: ["Genesis 12", "1 Samuel 16", "John 1"],
+      },
+    });
+  }
+
+  for (const person of BIBLE_PEOPLE) {
+    const refs = person.keyVerses.map((verse) => verse.reference);
+    const haystack = joinHaystack([
+      person.title,
+      person.slug,
+      person.name,
+      person.role,
+      person.testament,
+      person.answerSummary,
+      person.story,
+      person.keyBooks,
+      refs,
+    ]);
+    const score = rankMatch(
+      haystack,
+      [person.title, person.slug.replace(/-/g, " "), person.name, person.role, person.answerSummary],
+      words,
+    );
+    if (!score) continue;
+    ranked.push({
+      score,
+      result: {
+        title: person.title,
+        url: peoplePath(person.slug),
+        type: "people",
+        summary: person.answerSummary,
+        scriptureRefs: refs,
+      },
+    });
+  }
+  return ranked;
+}
+
+function prayersResults(words: string[]): RankedResult[] {
+  const ranked: RankedResult[] = [];
+  const hubScore = rankMatch(
+    "prayers prayer guides morning bedtime healing anxiety family salvation",
+    ["prayers for everyday life"],
+    words,
+  );
+  if (hubScore) {
+    ranked.push({
+      score: hubScore,
+      result: {
+        title: "Prayers for Everyday Life",
+        url: PRAYERS_PATH,
+        type: "prayers",
+        summary: "Ready-to-pray guides for morning, healing, family, guidance, and other everyday needs.",
+        scriptureRefs: ["Matthew 6:9-13", "Philippians 4:6-7"],
+      },
+    });
+  }
+
+  for (const guide of PRAYER_GUIDES) {
+    const refs = guide.verses.map((verse) => verse.reference);
+    const haystack = joinHaystack([
+      guide.title,
+      guide.slug,
+      guide.name,
+      guide.category,
+      guide.shortPrayer,
+      guide.deepPrayer,
+      guide.read,
+      guide.talk,
+      guide.pray,
+      refs,
+    ]);
+    const score = rankMatch(
+      haystack,
+      [guide.title, guide.slug.replace(/-/g, " "), guide.name, guide.shortPrayer],
+      words,
+    );
+    if (!score) continue;
+    ranked.push({
+      score,
+      result: {
+        title: guide.title,
+        url: prayerPath(guide.slug),
+        type: "prayers",
+        summary: guide.shortPrayer,
+        scriptureRefs: refs,
+      },
+    });
+  }
+  return ranked;
+}
+
 function finalize(ranked: RankedResult[], query: string, limit: number, words: string[]): AgentSearchResponse {
   const ordered = words.length
     ? [...ranked].sort((a, b) => b.score - a.score || a.result.title.localeCompare(b.result.title))
@@ -325,6 +449,12 @@ export async function runAgentSearch(
   }
   if (type === "all" || type === "reading-plans") {
     ranked.push(...readingPlanResults(words));
+  }
+  if (type === "all" || type === "people") {
+    ranked.push(...peopleResults(words));
+  }
+  if (type === "all" || type === "prayers") {
+    ranked.push(...prayersResults(words));
   }
 
   return finalize(ranked, query, limit, words);

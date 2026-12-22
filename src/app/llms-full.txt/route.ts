@@ -4,6 +4,8 @@ import { VERSE_TOPICS, VERSE_TOPICS_HUB_PATH, verseTopicPath } from "@/lib/bible
 import { listPublishedBlogPosts } from "@/lib/blog/published";
 import { COURSE_LESSONS, COURSE_PATH, courseLessonPath } from "@/lib/course";
 import { HELP_CATEGORIES, HELP_PATH, HELP_TOPICS, helpTopicPath } from "@/lib/help";
+import { BIBLE_PEOPLE, PEOPLE_PATH, TESTAMENT_GROUPS, peoplePath } from "@/lib/people";
+import { PRAYER_CATEGORIES, PRAYER_GUIDES, PRAYERS_PATH, prayerPath } from "@/lib/prayers";
 import { READING_PLANS, READING_PLANS_PATH, readingPlanPath } from "@/lib/reading-plans";
 import { SITE } from "@/lib/groups/seo";
 import { articleFaqs, articlePath, articlesForTopic, directAnswer, publishedChristianityArticles } from "@/lib/seo/content";
@@ -68,6 +70,8 @@ U.S. state pages and global country/city pages help people find or host a simple
 Free printable host kit: ${SITE}/bible-study/host-kit
 Free 12-lesson online Bible study course: ${SITE}${COURSE_PATH}
 Life Help hub: ${SITE}${HELP_PATH}
+Prayers hub: ${SITE}${PRAYERS_PATH}
+People of the Bible: ${SITE}${PEOPLE_PATH}
 Bible reading plans: ${SITE}${READING_PLANS_PATH}
 OpenAPI for agents: ${SITE}/openapi.json
 Public agent search: ${SITE}/agent-search
@@ -102,6 +106,46 @@ ${HELP_CATEGORIES.map((category) => {
       topic.answerSummary,
       "",
       `Prayer: ${topic.writtenPrayer}`,
+      "",
+    ]),
+  ].join("\n");
+}).join("\n\n")}
+
+## Prayers
+
+${PRAYER_CATEGORIES.map((category) => {
+  const guides = PRAYER_GUIDES.filter((guide) => guide.category === category.id);
+  return [
+    `### ${category.name}`,
+    category.description,
+    "",
+    ...guides.flatMap((guide) => [
+      `#### ${guide.title}`,
+      `${SITE}${prayerPath(guide.slug)}`,
+      "",
+      guide.shortPrayer,
+      "",
+      `Deeper prayer: ${guide.deepPrayer}`,
+      "",
+    ]),
+  ].join("\n");
+}).join("\n\n")}
+
+## People of the Bible
+
+${TESTAMENT_GROUPS.map((group) => {
+  const people = BIBLE_PEOPLE.filter((person) => person.testament === group.id);
+  return [
+    `### ${group.name}`,
+    group.description,
+    "",
+    ...people.flatMap((person) => [
+      `#### ${person.title}`,
+      `${SITE}${peoplePath(person.slug)}`,
+      "",
+      person.answerSummary,
+      "",
+      ...person.story,
       "",
     ]),
   ].join("\n");

@@ -180,6 +180,10 @@ async function checkSite(base) {
     "/bible-study/course/who-is-jesus-christ",
     "/help",
     "/help/anxiety",
+    "/prayers",
+    "/prayers/morning-prayer",
+    "/bible/people",
+    "/bible/people/moses",
     "/bible/reading-plans",
     "/bible/reading-plans/7-day-who-is-jesus",
     "/bible/reading-plans/one-year-whole-bible",
@@ -242,6 +246,12 @@ async function checkSite(base) {
     "/bible-study/course/who-is-jesus-christ",
     "/help",
     "/help/anxiety",
+    "/prayers",
+    "/prayers/morning-prayer",
+    "/prayers/prayer-for-anxiety",
+    "/bible/people",
+    "/bible/people/moses",
+    "/bible/people/jesus-christ",
     "/bible/reading-plans",
     "/bible/reading-plans/7-day-who-is-jesus",
     "/bible/reading-plans/30-day-gospels",
@@ -320,6 +330,34 @@ async function checkSite(base) {
   else ok();
   if (!/Listen to this guide/.test(helpTopicHtml)) fail("/help/anxiety is missing the guide audio player");
   else ok();
+  const peopleHub = await get("/bible/people");
+  const peopleHubHtml = peopleHub.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/People of the Bible/.test(peopleHubHtml)) fail("/bible/people is missing the People of the Bible H1");
+  else ok();
+  if (!/"@type":"CollectionPage"/.test(peopleHubHtml) || !/"@type":"BreadcrumbList"/.test(peopleHubHtml))
+    fail("/bible/people is missing CollectionPage or BreadcrumbList JSON-LD");
+  else ok();
+  const personPage = await get("/bible/people/moses");
+  const personHtml = personPage.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/"@type":"Article"/.test(personHtml) || !/"@type":"FAQPage"/.test(personHtml) || !/"@type":"BreadcrumbList"/.test(personHtml))
+    fail("/bible/people/moses is missing Article, FAQPage, or BreadcrumbList JSON-LD");
+  else ok();
+  if (!/Listen to this guide/.test(personHtml)) fail("/bible/people/moses is missing the guide audio player");
+  else ok();
+  const prayersHub = await get("/prayers");
+  const prayersHubHtml = prayersHub.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/Prayers for Everyday Life/.test(prayersHubHtml)) fail("/prayers is missing the Prayers H1");
+  else ok();
+  if (!/"@type":"CollectionPage"/.test(prayersHubHtml) || !/"@type":"BreadcrumbList"/.test(prayersHubHtml))
+    fail("/prayers is missing CollectionPage or BreadcrumbList JSON-LD");
+  else ok();
+  const prayerPage = await get("/prayers/morning-prayer");
+  const prayerHtml = prayerPage.text.replace(/<!--[\s\S]*?-->/g, "");
+  if (!/"@type":"Article"/.test(prayerHtml) || !/"@type":"FAQPage"/.test(prayerHtml) || !/"@type":"BreadcrumbList"/.test(prayerHtml))
+    fail("/prayers/morning-prayer is missing Article, FAQPage, or BreadcrumbList JSON-LD");
+  else ok();
+  if (!/Listen &amp; Pray Along|Listen & Pray Along/.test(prayerHtml)) fail("/prayers/morning-prayer is missing the prayer audio player");
+  else ok();
   const llms = (await get("/llms.txt")).text;
   if (!/bible-study/.test(llms)) fail("llms.txt is missing the bible-study hub");
   else ok();
@@ -328,6 +366,10 @@ async function checkSite(base) {
   if (!/bible-study\/course/.test(llms)) fail("llms.txt is missing the free Bible study course");
   else ok();
   if (!/\/help/.test(llms)) fail("llms.txt is missing the Life Help hub");
+  else ok();
+  if (!/\/prayers/.test(llms)) fail("llms.txt is missing the Prayers hub");
+  else ok();
+  if (!/bible\/people/.test(llms)) fail("llms.txt is missing People of the Bible");
   else ok();
   if (!/bible\/reading-plans/.test(llms)) fail("llms.txt is missing Bible reading plans");
   else ok();
