@@ -10,6 +10,7 @@ const NAV = [
   { href: "/#how", label: "How It Works" },
   { href: "/christianity", label: "Christianity" },
   { href: "/bible", label: "Bible" },
+  { href: "https://1billion.org/christianity", label: "Bible Questions" },
   { href: "/blog", label: "Blog" },
   { href: "/why", label: "Why Read Talk Pray" },
   { href: "/fund", label: "Bible Group Marketing Fund" },
@@ -71,11 +72,23 @@ export function SiteFooter() {
           </div>
         </div>
         <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-white lg:justify-center">
-          {NAV.map((item) => (
-            <Link key={item.label} href={item.href} className="transition-colors hover:text-white">
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) =>
+            isExternalUrl(item.href) ? (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link key={item.label} href={item.href} className="transition-colors hover:text-white">
+                {item.label}
+              </Link>
+            )
+          )}
         </nav>
         <div className="flex justify-center lg:justify-end">
           <SocialIcons />
