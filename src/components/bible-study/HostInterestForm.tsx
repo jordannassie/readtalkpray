@@ -13,6 +13,8 @@ type Props = {
   country?: string;
   regionLabel?: string;
   formId?: string;
+  /** Homepage-style: name, email, city, region, message — hides phone & group type. */
+  compact?: boolean;
 };
 
 export function HostInterestForm({
@@ -21,6 +23,7 @@ export function HostInterestForm({
   country = "",
   regionLabel = "State",
   formId = "bible-study-host",
+  compact = false,
 }: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [error, setError] = useState("");
@@ -96,36 +99,53 @@ export function HostInterestForm({
           <input name="email" type="email" required autoComplete="email" className={fieldClass} placeholder="you@email.com" />
         </label>
       </div>
-      <label className="block text-sm font-medium text-[#142033]">
-        Phone <span className="font-normal text-[#667085]">(optional)</span>
-        <input name="phone" type="tel" autoComplete="tel" className={fieldClass} placeholder="(555) 555-5555" />
-      </label>
+      {compact ? null : (
+        <label className="block text-sm font-medium text-[#142033]">
+          Phone <span className="font-normal text-[#667085]">(optional)</span>
+          <input name="phone" type="tel" autoComplete="tel" className={fieldClass} placeholder="(555) 555-5555" />
+        </label>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium text-[#142033]">
           City
-          <input name="city" required defaultValue={city} className={fieldClass} placeholder="City" />
+          <input
+            name="city"
+            required
+            defaultValue={city}
+            className={fieldClass}
+            placeholder={compact ? "Your city" : "City"}
+          />
         </label>
         <label className="block text-sm font-medium text-[#142033]">
-          {regionLabel}
-          <input name="state" required defaultValue={regionDefault} className={fieldClass} placeholder={regionLabel} />
+          {compact ? "State / region" : regionLabel}
+          <input
+            name="state"
+            required
+            defaultValue={regionDefault}
+            className={fieldClass}
+            placeholder={compact ? "State or country" : regionLabel}
+          />
         </label>
       </div>
+      {compact ? null : (
+        <label className="block text-sm font-medium text-[#142033]">
+          Group type <span className="font-normal text-[#667085]">(optional)</span>
+          <select name="groupType" className={fieldClass} defaultValue="">
+            <option value="">Choose one</option>
+            {GROUP_FORMATS.map((format) => (
+              <option key={format} value={format}>
+                {format}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="block text-sm font-medium text-[#142033]">
-        Group type <span className="font-normal text-[#667085]">(optional)</span>
-        <select name="groupType" className={fieldClass} defaultValue="">
-          <option value="">Choose one</option>
-          {GROUP_FORMATS.map((format) => (
-            <option key={format} value={format}>
-              {format}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block text-sm font-medium text-[#142033]">
-        Message <span className="font-normal text-[#667085]">(optional)</span>
+        Message {compact ? null : <span className="font-normal text-[#667085]">(optional)</span>}
         <textarea
           name="message"
           rows={3}
+          required={compact}
           className="mt-1.5 w-full rounded-2xl border border-[#d5deea] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-[#142033] outline-none transition focus:border-[#1976F3] focus:bg-white"
           placeholder="Tell Jordan a little about the friends you hope to gather."
         />
