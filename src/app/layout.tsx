@@ -4,6 +4,7 @@ import { RegisterServiceWorker } from "@/components/app/RegisterServiceWorker";
 import { SHARE_IMAGE } from "@/components/brand/logos";
 import { SITE } from "@/lib/groups/seo";
 import { DemoAuthProvider } from "@/lib/demo/auth";
+import { jsonLdGraph, jsonLdScript, organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import "./globals.css";
 
 const inter = Inter({
@@ -57,6 +58,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${inter.className} antialiased`}>
+        {/* Not in metadata.alternates: any page that sets a canonical URL replaces that whole object. */}
+        <link rel="alternate" type="application/rss+xml" title="Read Talk Pray Blog" href="/feed.xml" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLdGraph(organizationJsonLd(), websiteJsonLd())) }} />
         <RegisterServiceWorker />
         <DemoAuthProvider>{children}</DemoAuthProvider>
       </body>

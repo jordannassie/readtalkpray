@@ -1,17 +1,24 @@
 import { getAllPosts } from "@/lib/blog/posts";
-import { ARTICLES } from "@/lib/christianity/articles";
+import { FEATURED } from "@/lib/christianity/articles";
+import { QUESTION_CARDS } from "@/lib/christianity/questions";
 import { SITE } from "@/lib/groups/seo";
+import { articlePath, directAnswer, liveArticles } from "@/lib/seo/content";
+import { TOPIC_HUBS, topicPath } from "@/lib/seo/topics";
 
 export const dynamic = "force-static";
 
 export function GET() {
   const posts = getAllPosts();
-  const articles = Array.from(new Map(ARTICLES.map((article) => [article.slug, article])).values());
+  const articles = liveArticles();
+  const flagshipSlugs = new Set<string>([...FEATURED, ...QUESTION_CARDS].map((card) => card.slug));
+  const flagship = articles.filter((article) => flagshipSlugs.has(article.slug));
   const text = `# Read Talk Pray
 
 > Read Talk Pray is a network of simple, locally led Bible groups. People read the Bible together, talk about what it means, and pray together. No donations, no paid staff, no judgement. Only the Bible.
 
 Read Talk Pray helps people find a Bible group near them or start one with a few friends. Groups meet for about one hour, any day, anywhere: homes, coffee shops, workplaces, and campuses.
+
+The site has three public libraries: short, Bible-based answers to questions about Christianity, a free Bible reading section, and a blog about starting and leading a Bible study. Longer excerpts are in [llms-full.txt](${SITE}/llms-full.txt).
 
 ## Key pages
 - [Home and group finder](${SITE}/): find a Bible group or start one
@@ -19,14 +26,29 @@ Read Talk Pray helps people find a Bible group near them or start one with a few
 - [Why Read Talk Pray](${SITE}/why)
 - [Statement of faith](${SITE}/statement-of-faith)
 - [Leader commitments](${SITE}/leader-commitments)
-- [Blog](${SITE}/blog): guides to start, lead, and find a Bible study
 - [Questions about Christianity](${SITE}/christianity)
+- [Bible](${SITE}/bible): all 66 books, World English Bible (public domain)
+- [Blog](${SITE}/blog): guides to start, lead, and find a Bible study
+
+## Question topics
+${TOPIC_HUBS.map((hub) => `- [${hub.name}](${SITE}${topicPath(hub.slug)}): ${hub.description}`).join("\n")}
+
+## Bible
+- [Bible home](${SITE}/bible)
+- [Gospel of John](${SITE}/bible/john): the usual place for a new reader to start
+- [Genesis](${SITE}/bible/genesis)
+- [Psalms](${SITE}/bible/psalms)
+- [Acts](${SITE}/bible/acts)
+- [Romans](${SITE}/bible/romans)
+
+## Short answers to common questions
+${flagship.map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)}): ${directAnswer(article)}`).join("\n")}
+
+## All questions about Christianity
+${articles.map((article) => `- [${article.title}](${SITE}${articlePath(article.slug)})`).join("\n")}
 
 ## Blog posts
 ${posts.map((post) => `- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`).join("\n")}
-
-## Questions about Christianity
-${articles.map((article) => `- [${article.title}](${SITE}/christianity/${article.slug})`).join("\n")}
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
