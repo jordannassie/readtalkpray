@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAiAutomationEnabled } from "./automation";
 import { generateContent, generationConfigError, type GenerateOptions, type GenerateResult } from "./generate";
 import { planScheduledEnglishRun, type ScheduledEnglishPlan } from "./scheduled-english-plan";
 import { DEFAULT_LOCALE, getContentServiceClient, isMissingContentTable } from "./supabase";
@@ -69,6 +70,21 @@ export async function getPublishedEnglishStats(
 export async function runScheduledEnglishGeneration(
   options: Pick<GenerateOptions, "revalidate"> & { budgetMsPerArticle?: number },
 ): Promise<ScheduledEnglishResult | ScheduledEnglishFailure> {
+  // Cost kill switch: scheduled OpenAI runs only when AI_AUTOMATION_ENABLED=true.
+  if (!isAiAutomationEnabled()) {
+    return {
+      ok: true,
+      plan: {
+        mode: "noop",
+        articlesToRun: 0,
+        publishedEn: 0,
+        lastPublishedAt: null,
+        reason: "AI automation disabled (set AI_AUTOMATION_ENABLED=true to resume scheduled generation).",
+      },
+      results: [],
+    };
+  }
+
   const configError = generationConfigError();
   const client = getContentServiceClient();
   if (configError || !client) {

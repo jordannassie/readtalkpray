@@ -1,4 +1,5 @@
 import type { Context } from "@netlify/functions";
+import { isAiAutomationEnabled } from "../../src/lib/content/automation";
 import { generateContent } from "../../src/lib/content/generate";
 import { runScheduledEnglishGeneration } from "../../src/lib/content/scheduled-english";
 import { SECRET_HEADER, hasGenerationSecret } from "../../src/lib/content/secret";
@@ -28,6 +29,10 @@ export default async (request: Request, context: Context) => {
   };
 
   if (body.scheduled) {
+    if (!isAiAutomationEnabled()) {
+      console.log("content-generate-scheduled: AI automation off; skipping OpenAI.");
+      return new Response(null, { status: 200 });
+    }
     const result = await runScheduledEnglishGeneration({ revalidate });
     console.log("content-generate-scheduled:", JSON.stringify(result));
     return new Response(null, { status: 200 });
