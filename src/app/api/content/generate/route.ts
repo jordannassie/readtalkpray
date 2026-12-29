@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDenied } from "@/lib/content/admin-guard";
+import { isAiAutomationEnabled } from "@/lib/content/automation";
 import { generateContent, generationConfigError, type GenerateResult } from "@/lib/content/generate";
 import { runScheduledEnglishGeneration } from "@/lib/content/scheduled-english";
 import { SECRET_HEADER, hasGenerationSecret } from "@/lib/content/secret";
@@ -41,6 +42,18 @@ export async function POST(request: Request) {
     (scheduled !== undefined && typeof scheduled !== "boolean")
   ) {
     return NextResponse.json({ ok: false, error: "Invalid calendarId, slug, locale, or scheduled." }, { status: 400 });
+  }
+
+  // Scheduled/cron path only — manual admin generate is not gated.
+  if (scheduled && !isAiAutomationEnabled()) {
+    return NextResponse.json(
+      {
+        ok: true,
+        disabled: true,
+        reason: "AI automation disabled (set AI_AUTOMATION_ENABLED=true to resume scheduled generation).",
+      },
+      { status: 200 },
+    );
   }
 
   const configError = generationConfigError();

@@ -4,6 +4,14 @@ import { SECRET_HEADER } from "../../src/lib/content/secret";
 // Scheduled functions stop after 30 seconds, so the API route hands the work to content-generate-background.
 // That background worker plans English burst vs steady-state and generates 0–1 articles per run.
 export default async (_request: Request, context: Context) => {
+  // Cost kill switch: must be exactly "true". Unset/false skips OpenAI entirely (queue and keys untouched).
+  const automation =
+    Netlify.env.get("AI_AUTOMATION_ENABLED") ?? process.env.AI_AUTOMATION_ENABLED;
+  if (automation !== "true") {
+    console.log("content-generate: AI automation off (AI_AUTOMATION_ENABLED is not true); skipping.");
+    return;
+  }
+
   const secret = Netlify.env.get("GENERATION_SECRET");
   const site = context.site?.url || Netlify.env.get("URL");
   if (!secret || !site) {
